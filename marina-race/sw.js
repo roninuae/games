@@ -1,5 +1,5 @@
 // Offline support: fresh version from the network first, saved copy when offline
-const CACHE='marina-race-v2';
+const CACHE='marina-race-v3';
 const FILES=['./','manifest.webmanifest','icon-192.png','icon-512.png','fonts/rubik-cyrillic-400-normal.woff2','fonts/rubik-cyrillic-700-normal.woff2','fonts/rubik-latin-400-normal.woff2','fonts/rubik-latin-700-normal.woff2','fonts/russo-one-cyrillic-400-normal.woff2','fonts/russo-one-latin-400-normal.woff2'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('marina-race-')&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
