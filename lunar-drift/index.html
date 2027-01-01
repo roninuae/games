@@ -1156,7 +1156,7 @@ Original: https://roninuae.github.io/games/lunar-drift/ -->
           rotSpeed = (Math.random() - 0.5) * 2.8;
         }
 
-        if (zoom < 1) radius *= type === 'hazard' ? 0.85 : 0.68;
+        if (zoom < 1) radius *= type === 'hazard' ? 0.75 : 0.54;
 
         const rock = {
           type,
@@ -1202,7 +1202,7 @@ Original: https://roninuae.github.io/games/lunar-drift/ -->
         const startX = Math.max(170, width * 0.22);
         const startY = height * 0.62;
         const startRock = spawnAsteroid('anchor', startX, startY);
-        const startR = zoom < 1 ? 60 : 86;
+        const startR = zoom < 1 ? 48 : 86;
         startRock.r = startR;
         startRock.hitR = startR * 0.88;
         startRock.vx = -CFG.baseScrollSpeed * 0.25;
@@ -1231,7 +1231,7 @@ Original: https://roninuae.github.io/games/lunar-drift/ -->
         let prevY = startY;
         for (let i = 0; i < 6; i++) {
           const gap = CFG.spawn.minGapX + Math.random() * (CFG.spawn.maxGapX - CFG.spawn.minGapX) * 0.78;
-          const nextX = prevX + gap + (zoom < 1 ? 30 : 90);
+          const nextX = prevX + gap + (zoom < 1 ? 5 : 90);
           const nextY = Math.max(height * 0.34, Math.min(height * 0.76, prevY + (Math.random() - 0.5) * 150));
           const rock = spawnAsteroid(i % 2 === 0 ? 'anchor' : 'transit', nextX, nextY);
           if (i === 2) spawnCapsule(nextX, nextY - rock.hitR - 58);
@@ -1761,7 +1761,7 @@ Original: https://roninuae.github.io/games/lunar-drift/ -->
 
       const drawLander = () => {
         if (!LM.complete || !LM.width) return;
-        const lh = Math.max(110, Math.min(210, height * 0.3)), lw = lh * LM.width / LM.height;
+        const lh = Math.max(110, Math.min(210, height * 0.3)) * (zoom < 1 ? 0.65 : 1), lw = lh * LM.width / LM.height;
         const period = Math.max(width, 500) * 2.4;
         let x = ((width * 0.42 - scrollX * 0.28) % period + period) % period;
         if (x > period - lw) x -= period;
