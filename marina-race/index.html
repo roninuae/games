@@ -60,8 +60,13 @@ button{touch-action:manipulation}
 #ctl{left:calc(env(safe-area-inset-left,0px) + 10px)}
 #menu>*{flex:none}#menu{touch-action:pan-y}
 #go{position:sticky;bottom:0;z-index:1}
-@media (max-width:460px){.pad[style*="right"]{display:none;width:146px;flex-wrap:wrap-reverse;justify-content:flex-end}.pad [data-k=h]{order:3}}
-@media (max-width:460px) and (pointer:coarse){.pad[style*="right"]{display:flex}}
+#stick{--s:clamp(140px,40vw,160px);position:relative;width:var(--s);height:var(--s);border-radius:50%;box-sizing:border-box;background:#121a2e99;border:3px solid #ffffff66;touch-action:none}
+#stick i{position:absolute;font:normal 18px system-ui;line-height:24px;width:24px;height:24px;text-align:center;color:#fffc;pointer-events:none;inset:0;margin:auto}
+#stick i:nth-child(1){margin-top:5px}#stick i:nth-child(2){margin-right:5px}#stick i:nth-child(3){margin-bottom:5px}#stick i:nth-child(4){margin-left:5px}
+#knob{position:absolute;inset:0;margin:auto;width:42%;height:42%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a80,#e4252c 55%,#8a0a12);box-shadow:0 3px 8px #0008;pointer-events:none}
+.pad{align-items:flex-end}.pad button{width:78px;height:78px;border-radius:50%}
+@media (min-width:700px) and (min-height:600px){#stick{--s:190px}.pad button{width:92px;height:92px}}
+@media (max-height:480px){#ctl{flex-direction:row}}
 @media (max-height:480px){#menu{gap:8px;padding:10px 20px 14px}#menu h1{font-size:30px}#stage{max-width:92vw}#stage svg{width:42px}#menu p{max-width:62ch;font-size:14px}.fl svg{width:36px;height:24px}input{padding:6px 12px}#go{padding:10px 44px}}
 </style>
 </head>
@@ -69,8 +74,8 @@ button{touch-action:manipulation}
 <canvas id="c"></canvas>
 <div class="hud"><span id="time">0.00</span><span id="spd"></span><span id="prog"></span></div>
 <div id="note" hidden></div>
-<div class="pad" style="left:0"><button data-k="l">◀</button><button data-k="r">▶</button></div>
-<div class="pad" style="right:0"><button data-k="h">Руч</button><button data-k="d">▼</button><button data-k="u">▲</button></div>
+<div class="pad" style="left:0"><div id="stick"><i>▲</i><i>▶</i><i>▼</i><i>◀</i><b id="knob"></b></div></div>
+<div class="pad" style="right:0"><button data-k="h">Руч</button></div>
 <div id="ctl"><button id="bp">⏸</button><button id="bm">☰</button><button id="bs">🔊</button></div>
 <div id="menu">
 <div><button class="fl" id="ru" aria-label="Русский"><svg viewBox="0 0 30 20"><path fill="#fff" d="M0 0h30v20H0z"/><path fill="#0039a6" d="M0 7h30v13H0z"/><path fill="#d52b1e" d="M0 13h30v7H0z"/></svg></button> <button class="fl" id="en" aria-label="English"><svg viewBox="0 0 30 20"><path fill="#012169" d="M0 0h30v20H0z"/><path stroke="#fff" stroke-width="4" d="M0 0l30 20M30 0L0 20"/><path stroke="#c8102e" stroke-width="1.6" d="M0 0l30 20M30 0L0 20"/><path stroke="#fff" stroke-width="7" d="M15 0v20M0 10h30"/><path stroke="#c8102e" stroke-width="4" d="M15 0v20M0 10h30"/></svg></button></div>
@@ -120,8 +125,8 @@ function hum(){if(!au)return;const t=au.c.currentTime,set=(p,v)=>p.setTargetAtTi
  set(au.o[0].frequency,hz);set(au.o[1].frequency,hz*.5);set(au.o[2].frequency,hz*1.51);set(au.lp.frequency,350+hz*(keys.u?7:4));set(au.eg.gain,run&&intro<=0?(keys.u?.16:.08):0);
  const slip=on&&l>55?Math.min(1,(l-55)/180):0;set(au.skid.gain,slip*.18);set(au.sq.gain,slip*.22);set(au.sqo[0].frequency,900+l*.9);set(au.sqo[1].frequency,(900+l*.9)*1.34);set(au.brake.gain,on&&keys.d&&f>150?.18:0);set(au.rough.gain,on&&off?Math.min(.5,v/400):0)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)setPause(true)});
-const TX={ru:{title:'Марина Рейс',info:TOUCH?'◀ ▶ руль · ▲ газ · ▼ тормоз · Руч: ручник для заноса. Соперник: Papus.':'Стрелки или WASD: газ, тормоз, руль. Пробел: ручник. R: заново. Соперник: Papus.',ph:'Ваше имя',me:'Игрок',go:'Старт',again:'Ещё раз',say:'Ну что ж, покажи, на что способен!',done:'Молодец, парень!',sad:'Попробуй в следующий раз!',table:'Рекордсмены',stage:'Абу-Даби, ОАЭ · трасса Яс-Марина\nЭтап 24 из 24: финал сезона Ф-1 2027',s1:'Этап 24 из 24 · Финал сезона',s2:'Яс-Марина · Абу-Даби, ОАЭ',back:'сзади',front:'впереди',m:'м',kmh:'км/ч',hb:'Руч',win:'Победа!',lose:'Первым финишировал Papus',time:'Время',best:'Рекорд'},
-en:{title:'Marina Race',info:TOUCH?'◀ ▶ steer · ▲ throttle · ▼ brake · HB: handbrake to drift. Your rival: Papus.':'Arrows or WASD: throttle, brake, steering. Space: handbrake. R: restart. Your rival: Papus.',ph:'Your name',me:'Player',go:'Start',again:'Race again',say:'Well then, show me what you can do!',done:'Well done, kid!',sad:'Try again next time!',table:'Record holders',stage:'Abu Dhabi, UAE · Yas Marina Circuit\nRound 24 of 24: 2027 F1 season finale',s1:'Round 24 of 24 · Season finale',s2:'Yas Marina · Abu Dhabi, UAE',back:'behind',front:'ahead',m:'m',kmh:'km/h',hb:'HB',win:'You win!',lose:'Papus finished first',time:'Time',best:'Best'}};
+const TX={ru:{title:'Марина Рейс',info:TOUCH?'Держите палец на круге: вверх газ, вниз тормоз и назад, в стороны руль. Руч: занос. Соперник: Papus.':'Стрелки или WASD: газ, тормоз, руль. Пробел: ручник. R: заново. Соперник: Papus.',ph:'Ваше имя',me:'Игрок',go:'Старт',again:'Ещё раз',say:'Ну что ж, покажи, на что способен!',done:'Молодец, парень!',sad:'Попробуй в следующий раз!',table:'Рекордсмены',stage:'Абу-Даби, ОАЭ · трасса Яс-Марина\nЭтап 24 из 24: финал сезона Ф-1 2027',s1:'Этап 24 из 24 · Финал сезона',s2:'Яс-Марина · Абу-Даби, ОАЭ',back:'сзади',front:'впереди',m:'м',kmh:'км/ч',hb:'Руч',win:'Победа!',lose:'Первым финишировал Papus',time:'Время',best:'Рекорд'},
+en:{title:'Marina Race',info:TOUCH?'Keep your thumb on the circle: up for throttle, down to brake and reverse, sideways to steer. HB: drift. Your rival: Papus.':'Arrows or WASD: throttle, brake, steering. Space: handbrake. R: restart. Your rival: Papus.',ph:'Your name',me:'Player',go:'Start',again:'Race again',say:'Well then, show me what you can do!',done:'Well done, kid!',sad:'Try again next time!',table:'Record holders',stage:'Abu Dhabi, UAE · Yas Marina Circuit\nRound 24 of 24: 2027 F1 season finale',s1:'Round 24 of 24 · Season finale',s2:'Yas Marina · Abu Dhabi, UAE',back:'behind',front:'ahead',m:'m',kmh:'km/h',hb:'HB',win:'You win!',lose:'Papus finished first',time:'Time',best:'Best'}};
 let lang='ru',T=TX.ru,res=null,fin=0,flag=0,who='';
 try{lang=localStorage.getItem('raceLang')||'ru';$('name').value=localStorage.getItem('raceName')||''}catch(e){}
 let recs=[],mine=null;
@@ -149,7 +154,7 @@ function crowd(){if(!au)return;const c=au.c,sr=c.sampleRate,len=sr*6,b=c.createB
  g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(.9,t+.5);g2.gain.linearRampToValueAtTime(.35,t+1.6);g2.gain.setValueAtTime(.35,t+4);g2.gain.linearRampToValueAtTime(0,t+6);s.start();crowdSrc=s}
 let paused=false,muted=false,sayT=0;
 try{muted=localStorage.getItem('raceMute')==='1'}catch(e){}
-function hush(){clearTimeout(sayT);try{speechSynthesis.cancel()}catch(e){}}
+function hush(){clearTimeout(sayT);pending=null;try{speechSynthesis.cancel()}catch(e){}}
 function setPause(p){if(!run||p===paused)return;paused=p;$('bp').textContent=p?'▶':'⏸';for(const k in keys)keys[k]=0;
  try{speechSynthesis[p?'pause':'resume']()}catch(e){}if(au)au.c[p?'suspend':'resume']()}
 function setMute(m){muted=m;$('bs').textContent=m?'🔇':'🔊';try{localStorage.setItem('raceMute',m?'1':'0')}catch(e){}if(au)au.master.gain.value=m?0:1;if(m)hush()}
@@ -157,7 +162,15 @@ function toMenu(){setPause(false);run=false;fin=0;res=null;hush();try{crowdSrc&&
 $('bp').onclick=()=>{setPause(!paused);$('bp').blur()};$('bm').onclick=()=>{toMenu();$('bm').blur()};$('bs').onclick=()=>{setMute(!muted);$('bs').blur()};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.code==='KeyP'||e.code==='Escape')setPause(!paused);if(e.code==='KeyM')setMute(!muted)});
 setMute(muted);
-function say(text=T.say,wait=1500){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang==='en'?'en-GB':'ru-RU';const v=pick(lang);if(v)u.voice=v;u.pitch=1;u.rate=.95;if(muted)return;clearTimeout(sayT);sayT=setTimeout(()=>speechSynthesis.speak(u),wait)}catch(e){}}
+// Phones allow speech only if it was first started right inside a tap, so open it on Start
+let voiceOpen=false,utt=null,pending=null;
+function unlockVoice(){if(voiceOpen)return;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);voiceOpen=true}catch(e){}}
+function talk(){const p=pending;if(!p||muted||paused)return;try{speechSynthesis.cancel();speechSynthesis.resume();const u=utt=new SpeechSynthesisUtterance(p.text);u.lang=lang==='en'?'en-GB':'ru-RU';if(!voices.length)loadVoices();const v=pick(lang);if(v)u.voice=v;u.pitch=1;u.rate=.95;u.volume=1;
+ u.onstart=()=>{if(pending===p)pending=null};speechSynthesis.speak(u)}catch(e){}}
+function say(text=T.say,wait=1500){if(muted)return;clearTimeout(sayT);const p=pending={text,until:performance.now()+wait+6000};
+ sayT=setTimeout(()=>{talk();sayT=setTimeout(()=>{if(pending===p)talk()},1200)},wait)}
+// still silent: say it on the player's next touch
+for(const ev of['touchend','click'])addEventListener(ev,()=>{if(pending&&performance.now()>pending.until)pending=null;if(pending&&utt&&utt.text===pending.text)talk()});
 function reset(){car={x:0,y:0,vx:0,vy:0,a:dir(0)};time=0;idx=0;rec=[];cam=dir(0);tick=0;marks.length=0}
 const marks=[];
 const map={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',Space:'h'};
@@ -165,7 +178,15 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(map[e.cod
 addEventListener('keyup',e=>{if(map[e.code])keys[map[e.code]]=0});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[b.dataset.k]=1};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys[b.dataset.k]=0});
-function start(){setPause(false);hush();reset();count=3;intro=3.5;fin=0;flag=0;who=$('name').value.trim();try{localStorage.setItem('raceName',who)}catch(e){}run=true;sound();crowd();say();$('menu').style.display='none';$('go').blur()}
+const stick=$('stick'),knob=$('knob');let sid=null;
+function aim(e){const q=stick.getBoundingClientRect(),R=q.width/2*.72;let x=(e.clientX-q.left-q.width/2)/R,y=(e.clientY-q.top-q.height/2)/R;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}
+ knob.style.transform='translate('+x*R*.8+'px,'+y*R*.8+'px)';const t=Math.min(1,Math.max(0,(Math.abs(x)-.15)/.6));
+ keys.l=x<0?t:0;keys.r=x>0?t:0;keys.u=y<-.2?1:0;keys.d=y>.4?1:0}
+function letGo(e){if(e&&e.pointerId!==sid)return;sid=null;knob.style.transform='';keys.l=keys.r=keys.u=keys.d=0}
+stick.onpointerdown=e=>{e.preventDefault();if(sid!==null)return;sid=e.pointerId;try{stick.setPointerCapture(sid)}catch(x){}aim(e)};
+stick.onpointermove=e=>{if(e.pointerId===sid&&!paused)aim(e)};
+stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=letGo;
+function start(){setPause(false);unlockVoice();hush();reset();count=3;intro=3.5;fin=0;flag=0;who=$('name').value.trim();try{localStorage.setItem('raceName',who)}catch(e){}run=true;sound();crowd();say();$('menu').style.display='none';$('go').blur()}
 $('go').onclick=start;
 function step(dt){
  if(intro>0){intro-=dt;return}
@@ -230,6 +251,7 @@ function mirror(mx,my,mw,mh,eye,q){g.save();g.beginPath();g.roundRect(mx,my,mw,m
  g.restore();g.strokeStyle='#111';g.lineWidth=5;g.beginPath();g.roundRect(mx,my,mw,mh,14);g.stroke()}
 function flagDraw(x,y,checker){const t=performance.now()/150;g.fillStyle='#ddd';g.fillRect(x-4,y,4,110);
  for(let i=0;i<8;i++)for(let j=0;j<5;j++){g.fillStyle=checker?((i+j)%2?'#111':'#fff'):'#17b34a';g.fillRect(x+i*12,y+j*12+Math.sin(t-i*.7)*i*1.2,13,13)}}
+const TX0=()=>TOUCH&&W<700&&H>=500?(Math.max(140,Math.min(160,W*.4))+20+W)/2:W/2;
 function draw(){
  g.fillStyle='#3f6b2a';g.fillRect(0,0,W,H);g.save();
  const z=Math.max(.6,Math.min(1.1,Math.min(W,H)/620));
@@ -244,15 +266,15 @@ function draw(){
  const R=Math.hypot(W,H)/z;for(const t of trees){if(Math.abs(t.x-car.x)>R||Math.abs(t.y-car.y)>R)continue;g.fillStyle='#1f3a25';g.beginPath();g.arc(t.x,t.y,t.r,0,7);g.fill();g.fillStyle='#2f5533';g.beginPath();g.arc(t.x-3,t.y-3,t.r*.55,0,7);g.fill()}
  g.restore();
  const mw=Math.min(190,W*.4),mh=mw*896/1342,mx=W-mw-10-SR,my=46+ST;g.drawImage(mapImg,mx,my,mw,mh);g.fillStyle='#ffd23f';g.beginPath();g.arc(mx+(car.x+OX)/MW*mw,my+(car.y+OY)/MH*mh,4,0,7);g.fill();
- let gap='';if(run&&intro<=0){const mw=Math.min(170,W*.31);mirror(8+SL,H*.66-45,mw,90,.65,q);mirror(W-mw-8-SR,H*.66-45,mw,90,.35,q);
+ let gap='';if(run&&intro<=0){const mw=Math.min(170,W*.31);mirror(8+SL,TOUCH&&H<500?102:H*.66-45,mw,90,.65,q);mirror(W-mw-8-SR,H*.66-45,mw,90,.35,q);
   if(q&&count<=0){const dx=q[0]-car.x,dy=q[1]-car.y,m=Math.round(Math.hypot(dx,dy)*.083);gap='Papus '+(dx*Math.sin(car.a)-dy*Math.cos(car.a)<0?T.back:T.front)+': '+m+' '+T.m}}
- g.fillStyle='#fff';g.font='700 15px Russo One,system-ui';g.textAlign='center';g.fillText(gap,W/2,H<500?H-16:H-110);hum();
+ g.fillStyle='#fff';g.font='700 15px Russo One,system-ui';g.textAlign='center';g.fillText(gap,TX0(),H<500?H-16:H-110);hum();
  if(run&&intro>0){const bw=Math.min(360,W-20),bx=W/2-bw/2,by=H*.68;g.fillStyle='#0b1222e6';g.beginPath();g.roundRect(bx,by,bw,66,12);g.fill();
   const ux=bx+12,uy=by+19;for(const[c,y]of[['#00732f',0],['#fff',9],['#000',18]]){g.fillStyle=c;g.fillRect(ux,uy+y,54,9)}g.fillStyle='#f00';g.fillRect(ux,uy,14,27);
   const tx=ux+54+(bw-66)/2;g.textAlign='center';g.fillStyle='#ffd266';g.font='700 '+Math.min(15,bw/25)+'px Russo One,system-ui';g.fillText(T.s1,tx,by+28);g.fillStyle='#fff';g.fillText(T.s2,tx,by+50);g.font='700 15px Russo One,system-ui'}
  $('ctl').style.display=run?'flex':'none';
  if(run&&paused){g.fillStyle='#080c16aa';g.fillRect(0,0,W,H);g.fillStyle='#ffd266';g.font='400 40px Russo One,system-ui';g.fillText(lang==='en'?'Pause':'Пауза',W/2,H*.45);g.font='700 15px Russo One,system-ui';g.fillStyle='#fff'}
- if(run){const me=who||T.me;g.font='700 15px Russo One,system-ui';g.fillText(me+'  vs  Papus',W/2,H<500?H-38:H-132);
+ if(run){const me=who||T.me;g.font='700 15px Russo One,system-ui';g.fillText(me+'  vs  Papus',TX0(),H<500?H-38:H-132);
   if(fin||intro>0||count>1.5){const bw=Math.min(340,W-120);g.fillStyle='#fff';g.beginPath();g.roundRect(W/2-bw/2,H*.15,bw,58,12);g.fill();g.fillStyle='#b07d00';g.fillText('Papus:',W/2,H*.15+21);g.fillStyle='#111';g.font='600 '+Math.min(15,bw/22)+'px Russo One,system-ui';g.fillText(fin?(res.won?T.done:T.sad):T.say,W/2,H*.15+44)}
   if(intro<=0&&count<=0&&time<2.5)flagDraw(W/2-48,H*.24,false);if(fin)flagDraw(W/2-48,H*.24,true)}
  if(run&&intro<=0&&count>0){g.fillStyle='#fff';g.font='800 90px Russo One,system-ui';g.textAlign='center';g.fillText(Math.ceil(count),W/2,H*.38)}
