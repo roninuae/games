@@ -1,1 +1,12 @@
 # games
+
+Игры Эмиля Мамедова · Games by Emil Mammadov
+
+- [Марина Рейс · Marina Race](https://roninuae.github.io/games/marina-race/)
+- [Горизонт невозврата · Horizon of No Return](https://roninuae.github.io/games/horizon/)
+
+## Авторские права · Copyright
+
+© 2027 Emil Mammadov. Все права защищены. Играть и делиться ссылками можно свободно. Копирование, изменение и распространение без письменного разрешения автора запрещены. Подробности: [LICENSE](LICENSE).
+
+© 2027 Emil Mammadov. All rights reserved. You are free to play and share links. Copying, modifying or distributing the games without the author's written permission is prohibited. See [LICENSE](LICENSE).
