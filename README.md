@@ -5,6 +5,7 @@
 - [Марина Рейс · Marina Race](https://roninuae.github.io/games/marina-race/)
 - [Горизонт невозврата · Horizon of No Return](https://roninuae.github.io/games/horizon/)
 - [Лунный дрейф · Lunar Drift](https://roninuae.github.io/games/lunar-drift/)
+- [Драконий Атлас · Dragon Atlas](https://roninuae.github.io/games/dragon-atlas/)
 
 ## Авторские права · Copyright
 
