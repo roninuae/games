@@ -1,6 +1,6 @@
 # games
 
-Игры Эмиля Мамедова · Games by Emil Mammadov
+Игры Эмиля Маммадова · Games by Emil Mammadov
 
 - [Марина Рейс · Marina Race](https://roninuae.github.io/games/marina-race/)
 - [Горизонт невозврата · Horizon of No Return](https://roninuae.github.io/games/horizon/)

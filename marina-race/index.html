@@ -142,6 +142,13 @@ input{padding:6px 12px}
 .pad .pedal{width:60px}
 .pad button[data-k=h]{width:54px;height:54px;font-size:15px}
 }
+/* Author line and copyright seal in the menu */
+#author{display:flex;align-items:center;justify-content:center;gap:10px;color:#ffd266;text-align:left;font-size:13px;line-height:1.3;pointer-events:none}
+#author svg{flex:none;width:68px;height:68px;transform:rotate(-10deg)}
+#author b{display:block;font-size:16px}
+@media (max-height:640px){#author svg{width:50px;height:50px}#author{font-size:12px}#author b{font-size:14px}}
+@media (max-height:640px) and (min-height:481px){#menu{gap:8px;padding:10px 16px}#menu p{line-height:1.35}}
+@media (max-height:480px){#menu #author{position:fixed;right:calc(env(safe-area-inset-right,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px);gap:7px;font-size:10px}#author svg{width:40px;height:40px}#author b{font-size:12px}}
 </style>
 </head>
 <body>
@@ -167,6 +174,7 @@ input{padding:6px 12px}
 <input id="name" maxlength="12">
 <div id="sens"><span id="sensText"></span><button id="sm">−</button><div id="bar" role="slider" aria-valuemin="1" aria-valuemax="10" tabindex="-1"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button id="sp">+</button><button id="resume"></button></div>
 <button id="go"></button>
+<div id="author"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><path id="sealA" fill="none" d="M60 60m-42 0a42 42 0 1 1 84 0a42 42 0 1 1 -84 0"/></defs><g fill="none" stroke="currentColor"><circle cx="60" cy="60" r="57" stroke-width="3"/><circle cx="60" cy="60" r="34" stroke-width="1.5"/></g><text fill="currentColor" font-family="Rubik,system-ui" font-weight="700" font-size="12"><textPath href="#sealA" textLength="258"><tspan id="sealText"></tspan></textPath></text><text x="60" y="76" text-anchor="middle" fill="currentColor" font-family="Rubik,system-ui" font-weight="700" font-size="46">©</text></svg><span><span id="auBy"></span><b id="auName"></b><span id="auR"></span></span></div>
 </div>
 <script>
 const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d');
@@ -217,7 +225,7 @@ function board(){const b=$('board');b.textContent='';if(!recs.length)return;cons
  recs.forEach((r,i)=>{const d=document.createElement('div'),a=document.createElement('span'),c=document.createElement('span');a.textContent=(i+1)+'. '+(r.n||T.me);c.textContent=(+r.t).toFixed(2);if(r===mine)d.className='me';d.append(a,c);b.append(d)})}
 function ui(){T=TX[lang]||TX.ru;document.documentElement.lang=lang;$('ru').className='fl'+(lang==='ru'?' on':'');$('en').className='fl'+(lang==='en'?' on':'');
  $('title').textContent=res?(res.won?T.win:T.lose):T.title;$('info').textContent=res?T.time+': '+res.t.toFixed(2)+' · '+T.best+': '+res.best.toFixed(2):T.info;
- $('name').placeholder=T.ph;$('name').setAttribute('aria-label',T.ph);document.title=T.title;$('resume').textContent=T.resume;document.querySelector('[data-p=u]').textContent=T.gas;document.querySelector('[data-p=d]').textContent=T.brk;$('bp').setAttribute('aria-label',T.pause);$('bm').setAttribute('aria-label',T.menu);$('bs').setAttribute('aria-label',T.snd);setSens(sens,false);$('stageText').textContent=T.stage;$('go').textContent=res?T.again:T.go;document.querySelector('[data-k=h]').textContent=T.hb;board()}
+ $('name').placeholder=T.ph;$('name').setAttribute('aria-label',T.ph);document.title=T.title;$('resume').textContent=T.resume;document.querySelector('[data-p=u]').textContent=T.gas;document.querySelector('[data-p=d]').textContent=T.brk;$('bp').setAttribute('aria-label',T.pause);$('bm').setAttribute('aria-label',T.menu);$('bs').setAttribute('aria-label',T.snd);setSens(sens,false);$('stageText').textContent=T.stage;{const r=lang!=='en';$('sealText').textContent=r?'ВСЕ ПРАВА ЗАЩИЩЕНЫ • 2027 •':'ALL RIGHTS RESERVED • 2027 •';$('auBy').textContent=r?'Автор игры':'Game author';$('auName').textContent=r?'Эмиль Маммадов':'Emil Mammadov';$('auR').textContent=r?'© 2027 Все права защищены':'© 2027 All rights reserved'}$('go').textContent=res?T.again:T.go;document.querySelector('[data-k=h]').textContent=T.hb;board()}
 for(const l of['ru','en'])$(l).onclick=()=>{lang=l;try{localStorage.setItem('raceLang',l)}catch(e){}ui()};
 const tr=s=>lang==='en'?s.replace('левый','left').replace('правый','right').replace('шпилька','hairpin'):s;
 let voices=[],crowdSrc=null;
