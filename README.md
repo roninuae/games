@@ -6,6 +6,7 @@
 - [Горизонт невозврата · Horizon of No Return](https://roninuae.github.io/games/horizon/)
 - [Лунный дрейф · Lunar Drift](https://roninuae.github.io/games/lunar-drift/)
 - [Драконий Атлас · Dragon Atlas](https://roninuae.github.io/games/dragon-atlas/)
+- [Медвежатник · Safecracker](https://roninuae.github.io/games/safecracker/)
 
 ## Авторские права · Copyright
 

@@ -1,7 +1,8 @@
 © 2027 Emil Mammadov (Эмиль Маммадов), GitHub: roninuae. Все права защищены.
 
 Игры «Марина Рейс» (Marina Race), «Горизонт невозврата» (Horizon of No Return),
-«Лунный дрейф» (Lunar Drift) и «Драконий Атлас» (Dragon Atlas),
+«Лунный дрейф» (Lunar Drift), «Драконий Атлас» (Dragon Atlas)
+и «Медвежатник» (Safecracker),
 а также другие материалы этого репозитория — код, тексты, графика и звук —
 принадлежат автору, кроме сторонних материалов, указанных ниже.
 
@@ -15,8 +16,8 @@
 Публичный доступ к репозиторию не является открытой лицензией. Права, которые
 пользователи GitHub получают по условиям использования GitHub, сохраняются.
 
-Сторонние материалы: шрифты Rubik, Russo One, Sofia Sans, Alegreya, Almendra
-и Ruslan Display принадлежат их авторам и распространяются по лицензии SIL Open Font License 1.1.
+Сторонние материалы: шрифты Rubik, Russo One, Sofia Sans, Alegreya, Almendra,
+Ruslan Display, Alegreya Sans и Yeseva One принадлежат их авторам и распространяются по лицензии SIL Open Font License 1.1.
 Запись голосов толпы в игре «Драконий Атлас» (snd/crowd.mp3) не входит в авторские права на игру
 и принадлежит её правообладателю.
 Изображения планет в «Горизонте невозврата» основаны на рисунках художников
@@ -25,13 +26,16 @@ NASA. Изображение карты трассы в «Марина Рейс�
 лунного модуля и астронавта в «Лунном дрейфе» — архивные космические снимки
 (NASA), автор их себе не приписывает. Запись голоса Нила Армстронга — NASA,
 общественное достояние (Wikimedia Commons). Названия и знаки третьих лиц принадлежат их владельцам.
+Правила классической игры «Быки и коровы», на которых основан «Медвежатник»,
+общеизвестны, автор их себе не приписывает.
 Настоящее уведомление на эти материалы не распространяется.
 
 ----------------------------------------------------------------------
 
 © 2027 Emil Mammadov, GitHub: roninuae. All rights reserved.
 
-The games "Marina Race", "Horizon of No Return", "Lunar Drift" and "Dragon Atlas"
+The games "Marina Race", "Horizon of No Return", "Lunar Drift", "Dragon Atlas"
+and "Safecracker"
 and the other materials in this repository (code, text, graphics and sound) belong to the author, except
 for the third-party materials listed below.
 
@@ -45,8 +49,8 @@ games, or presenting them as your own.
 Public access to this repository is not an open-source licence. Rights granted
 to GitHub users by the GitHub Terms of Service are unaffected.
 
-Third-party materials: the Rubik, Russo One, Sofia Sans, Alegreya, Almendra and
-Ruslan Display fonts belong to their authors and are licensed under the SIL Open Font License 1.1.
+Third-party materials: the Rubik, Russo One, Sofia Sans, Alegreya, Almendra,
+Ruslan Display, Alegreya Sans and Yeseva One fonts belong to their authors and are licensed under the SIL Open Font License 1.1.
 The crowd recording in Dragon Atlas (snd/crowd.mp3) is not covered by the copyright in the game
 and belongs to its rights holder.
 Planet images in "Horizon of No Return" are based on NASA artists' concepts.
@@ -56,4 +60,6 @@ The photos of the Moon, Earth, spacecraft, lunar module and astronaut in
 The recording of Neil Armstrong's voice is by NASA, public domain (via Wikimedia
 Commons).
 Third-party names and marks belong to their respective owners.
+The rules of the classic game Bulls and Cows, on which "Safecracker" is based,
+are common knowledge and not claimed by the author.
 This notice does not apply to these materials.
