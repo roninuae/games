@@ -88,6 +88,15 @@ input{width:200px;padding:8px 12px;border:0;border-radius:6px;background:#f4f6fb
 #sens.float #resume{display:block;grid-column:1/-1;width:100%;height:44px;margin-top:6px;background:linear-gradient(#ff4338,#c1121f);border:0;font-size:17px}
 #sens.float{position:fixed;left:50%;top:calc(45% + 24px);transform:translateX(-50%);padding:10px 14px;background:#121a2eee;border-radius:12px}
 
+/* Phone steering options */
+#opts{display:none;flex-wrap:wrap;justify-content:center;gap:6px;max-width:370px}
+#opts button{font-size:13px;padding:8px 10px;background:#ffffff26;color:#fff}
+#opts button.on{background:#ffd266;color:#121a2e}
+#omsg{width:100%;font-size:12px;color:#ffd266}
+#omsg:empty{display:none}
+@media (pointer:coarse){#opts{display:flex}}
+@media (max-height:480px){#opts button{padding:6px 8px;font-size:12px}}
+
 /* Screen sizes */
 @media (pointer:coarse){.pad{display:flex}}
 @media (min-width:700px) and (min-height:600px){
@@ -132,6 +141,8 @@ input{padding:6px 12px}
 #go{padding:8px 44px}
 }
 @media (max-height:365px) and (max-width:620px){
+#menu #author svg{display:none}
+#menu #author{font-size:9px}
 #menu p{font-size:12px;max-width:310px}
 #stage{font-size:13px;gap:8px}
 #stage svg{width:32px}
@@ -173,6 +184,7 @@ input{padding:6px 12px}
 <div id="board"></div>
 <input id="name" maxlength="12">
 <div id="sens"><span id="sensText"></span><button id="sm">−</button><div id="bar" role="slider" aria-valuemin="1" aria-valuemax="10" tabindex="-1"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button id="sp">+</button><button id="resume"></button></div>
+<div id="opts"><button id="ot"></button><button id="oa"></button><button id="oh"></button><span id="omsg"></span></div>
 <button id="go"></button>
 <div id="author"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><path id="sealA" fill="none" d="M60 60m-42 0a42 42 0 1 1 84 0a42 42 0 1 1 -84 0"/></defs><g fill="none" stroke="currentColor"><circle cx="60" cy="60" r="57" stroke-width="3"/><circle cx="60" cy="60" r="34" stroke-width="1.5"/></g><text fill="currentColor" font-family="Rubik,system-ui" font-weight="700" font-size="12"><textPath href="#sealA" textLength="258"><tspan id="sealText"></tspan></textPath></text><text x="60" y="76" text-anchor="middle" fill="currentColor" font-family="Rubik,system-ui" font-weight="700" font-size="46">©</text></svg><span><span id="auBy"></span><b id="auName"></b><span id="auR"></span></span><img src="ronin.webp" width="68" height="68" alt="Ronin"></div>
 </div>
@@ -210,12 +222,12 @@ function sound(){if(au)return au.c.resume();const C=window.AudioContext||window.
  const sqo=[1,1.34].map(()=>{const x=c.createOscillator();x.type='triangle';depth.connect(x.frequency);x.connect(sq);x.start();return x});
  au={master,sq,sqo,c,o,eg,lp,skid:noise(900,1.5),brake:noise(1600,2),rough:noise(220,1),wind:noise(480,.6)}}
 function hum(){if(!au)return;const t=au.c.currentTime,set=(p,v,k=.08)=>p.setTargetAtTime(v,t,k),on=run&&intro<=0,fx=Math.sin(car.a),fy=-Math.cos(car.a),f=car.vx*fx+car.vy*fy,l=Math.abs(car.vy*fx-car.vx*fy),v=Math.abs(f),off=car.off;
- const gear=Math.min(5,Math.floor(v/200)),rpm=(v-gear*200)/200,hz=count>0?(keys.u?230:150):150+gear*24+rpm*85;
- set(au.o.frequency,hz,.12);set(au.lp.frequency,500+hz*(keys.u?1.6:1),.15);set(au.eg.gain,run&&intro<=0?(keys.u?.085:.05):0,.18);set(au.wind.gain,on?Math.min(.07,v/9000):0,.3);
+ const gear=Math.min(5,Math.floor(v/200)),rpm=(v-gear*200)/200,hz=count>0?(car.gas?230:150):150+gear*24+rpm*85;
+ set(au.o.frequency,hz,.12);set(au.lp.frequency,500+hz*(car.gas?1.6:1),.15);set(au.eg.gain,run&&intro<=0?(car.gas?.085:.05):0,.18);set(au.wind.gain,on?Math.min(.07,v/9000):0,.3);
  const slip=on&&l>55?Math.min(1,(l-55)/180):0;set(au.skid.gain,slip*.07);set(au.sq.gain,slip*.05);set(au.sqo[0].frequency,900+l*.9);set(au.sqo[1].frequency,(900+l*.9)*1.34);set(au.brake.gain,on&&keys.d&&f>150?.05:0);set(au.rough.gain,on&&off?Math.min(.16,v/1400):0)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)setPause(true)});
-const TX={ru:{title:'Марина Рейс',info:TOUCH?'Держите палец на штурвале: вверх газ, вниз тормоз и назад, в стороны руль. Телефон набок: справа педали. Руч: занос.':'Стрелки или WASD: газ, тормоз, руль. Пробел: ручник. R: заново. Соперник: Papus.',ph:'Ваше имя',me:'Игрок',go:'Старт',again:'Ещё раз',say:'Ну что ж, покажи, на что способен!',done:'Молодец, парень!',sad:'Попробуй в следующий раз!',table:'Рекордсмены',stage:'Абу-Даби, ОАЭ · трасса Яс-Марина\nЭтап 24 из 24: финал сезона Ф-1 2027',s1:'Этап 24 из 24 · Финал сезона',s2:'Яс-Марина · Абу-Даби, ОАЭ',back:'сзади',front:'впереди',m:'м',kmh:'км/ч',hb:'Руч',sens:'Чувствительность руля',resume:'Продолжить',gas:'Газ',brk:'Тормоз',pause:'Пауза',menu:'Меню',snd:'Звук',win:'Победа!',lose:'Первым финишировал Papus',time:'Время',best:'Рекорд'},
-en:{title:'Marina Race',info:TOUCH?'Keep your thumb on the wheel: up for throttle, down to brake and reverse, sideways to steer. Turn the phone sideways for pedals. HB: drift.':'Arrows or WASD: throttle, brake, steering. Space: handbrake. R: restart. Your rival: Papus.',ph:'Your name',me:'Player',go:'Start',again:'Race again',say:'Well then, show me what you can do!',done:'Well done, kid!',sad:'Try again next time!',table:'Record holders',stage:'Abu Dhabi, UAE · Yas Marina Circuit\nRound 24 of 24: 2027 F1 season finale',s1:'Round 24 of 24 · Season finale',s2:'Yas Marina · Abu Dhabi, UAE',back:'behind',front:'ahead',m:'m',kmh:'km/h',hb:'HB',sens:'Steering sensitivity',resume:'Continue',gas:'Gas',brk:'Brake',pause:'Pause',menu:'Menu',snd:'Sound',win:'You win!',lose:'Papus finished first',time:'Time',best:'Best'}};
+const TX={ru:{title:'Марина Рейс',info:TOUCH?'Держите палец на штурвале: вверх газ, вниз тормоз и назад, в стороны руль. Телефон набок: справа педали. Руч: занос.':'Стрелки или WASD: газ, тормоз, руль. Пробел: ручник. R: заново. Соперник: Papus.',ph:'Ваше имя',me:'Игрок',go:'Старт',again:'Ещё раз',say:'Ну что ж, покажи, на что способен!',done:'Молодец, парень!',sad:'Попробуй в следующий раз!',table:'Рекордсмены',tilt:'Наклон',auto:'Автогаз',help:'Помощь в поворотах',noTilt:'Наклон недоступен: нет доступа к датчику.',stage:'Абу-Даби, ОАЭ · трасса Яс-Марина\nЭтап 24 из 24: финал сезона Ф-1 2027',s1:'Этап 24 из 24 · Финал сезона',s2:'Яс-Марина · Абу-Даби, ОАЭ',back:'сзади',front:'впереди',m:'м',kmh:'км/ч',hb:'Руч',sens:'Чувствительность руля',resume:'Продолжить',gas:'Газ',brk:'Тормоз',pause:'Пауза',menu:'Меню',snd:'Звук',win:'Победа!',lose:'Первым финишировал Papus',time:'Время',best:'Рекорд'},
+en:{title:'Marina Race',info:TOUCH?'Keep your thumb on the wheel: up for throttle, down to brake and reverse, sideways to steer. Turn the phone sideways for pedals. HB: drift.':'Arrows or WASD: throttle, brake, steering. Space: handbrake. R: restart. Your rival: Papus.',ph:'Your name',me:'Player',go:'Start',again:'Race again',say:'Well then, show me what you can do!',done:'Well done, kid!',sad:'Try again next time!',table:'Record holders',tilt:'Tilt',auto:'Auto gas',help:'Steering help',noTilt:'Tilt is not available: no access to the motion sensor.',stage:'Abu Dhabi, UAE · Yas Marina Circuit\nRound 24 of 24: 2027 F1 season finale',s1:'Round 24 of 24 · Season finale',s2:'Yas Marina · Abu Dhabi, UAE',back:'behind',front:'ahead',m:'m',kmh:'km/h',hb:'HB',sens:'Steering sensitivity',resume:'Continue',gas:'Gas',brk:'Brake',pause:'Pause',menu:'Menu',snd:'Sound',win:'You win!',lose:'Papus finished first',time:'Time',best:'Best'}};
 let lang='ru',T=TX.ru,res=null,fin=0,flag=0,who='';
 try{lang=localStorage.getItem('raceLang')||'ru';$('name').value=localStorage.getItem('raceName')||''}catch(e){}
 let recs=[],mine=null;
@@ -225,7 +237,7 @@ function board(){const b=$('board');b.textContent='';if(!recs.length)return;cons
  recs.forEach((r,i)=>{const d=document.createElement('div'),a=document.createElement('span'),c=document.createElement('span');a.textContent=(i+1)+'. '+(r.n||T.me);c.textContent=(+r.t).toFixed(2);if(r===mine)d.className='me';d.append(a,c);b.append(d)})}
 function ui(){T=TX[lang]||TX.ru;document.documentElement.lang=lang;$('ru').className='fl'+(lang==='ru'?' on':'');$('en').className='fl'+(lang==='en'?' on':'');
  $('title').textContent=res?(res.won?T.win:T.lose):T.title;$('info').textContent=res?T.time+': '+res.t.toFixed(2)+' · '+T.best+': '+res.best.toFixed(2):T.info;
- $('name').placeholder=T.ph;$('name').setAttribute('aria-label',T.ph);document.title=T.title;$('resume').textContent=T.resume;document.querySelector('[data-p=u]').textContent=T.gas;document.querySelector('[data-p=d]').textContent=T.brk;$('bp').setAttribute('aria-label',T.pause);$('bm').setAttribute('aria-label',T.menu);$('bs').setAttribute('aria-label',T.snd);setSens(sens,false);$('stageText').textContent=T.stage;{const r=lang!=='en';$('sealText').textContent=r?'ВСЕ ПРАВА ЗАЩИЩЕНЫ • 2027 •':'ALL RIGHTS RESERVED • 2027 •';$('auBy').textContent=r?'Автор игры':'Game author';$('auName').textContent=r?'Эмиль Маммадов':'Emil Mammadov';$('auR').textContent=r?'© 2027 Все права защищены':'© 2027 All rights reserved'}$('go').textContent=res?T.again:T.go;document.querySelector('[data-k=h]').textContent=T.hb;board()}
+ $('name').placeholder=T.ph;$('name').setAttribute('aria-label',T.ph);document.title=T.title;$('resume').textContent=T.resume;document.querySelector('[data-p=u]').textContent=T.gas;document.querySelector('[data-p=d]').textContent=T.brk;$('bp').setAttribute('aria-label',T.pause);$('bm').setAttribute('aria-label',T.menu);$('bs').setAttribute('aria-label',T.snd);setSens(sens,false);$('stageText').textContent=T.stage;{const r=lang!=='en';$('sealText').textContent=r?'ВСЕ ПРАВА ЗАЩИЩЕНЫ • 2027 •':'ALL RIGHTS RESERVED • 2027 •';$('auBy').textContent=r?'Автор игры':'Game author';$('auName').textContent=r?'Эмиль Маммадов':'Emil Mammadov';$('auR').textContent=r?'© 2027 Все права защищены':'© 2027 All rights reserved'}$('go').textContent=res?T.again:T.go;document.querySelector('[data-k=h]').textContent=T.hb;board();showOpts()}
 for(const l of['ru','en'])$(l).onclick=()=>{lang=l;try{localStorage.setItem('raceLang',l)}catch(e){}ui()};
 const tr=s=>lang==='en'?s.replace('левый','left').replace('правый','right').replace('шпилька','hairpin'):s;
 let voices=[],crowdSrc=null;
@@ -279,25 +291,39 @@ $('resume').onclick=()=>{setPause(false);$('resume').blur()};
 $('sm').onclick=()=>{setSens(sens-1);$('sm').blur()};$('sp').onclick=()=>{setSens(sens+1);$('sp').blur()};
 {const bar=$('bar');let on=false;const at=e=>{const q=bar.getBoundingClientRect();setSens(Math.max(1,Math.ceil((e.clientX-q.left)/q.width*10)))};
  bar.onpointerdown=e=>{e.preventDefault();on=true;try{bar.setPointerCapture(e.pointerId)}catch(x){}at(e)};bar.onpointermove=e=>{if(on)at(e)};bar.onpointerup=bar.onpointercancel=bar.onlostpointercapture=()=>on=false}
-function placeSens(p){const b=$('sens');b.className=p?'float':'';if(p)document.body.append(b);else $('menu').insertBefore(b,$('go'))}
-const stick=$('stick'),knob=$('knob');let sid=null,aimX=0,aimY=0;const pedal={u:0,d:0};
+function placeSens(p){const b=$('sens');b.className=p?'float':'';if(p)document.body.append(b);else $('menu').insertBefore(b,$('opts'))}
+const stick=$('stick'),knob=$('knob'),TRAVEL=105;let sx0=0,sid=null,aimX=0,aimY=0;const pedal={u:0,d:0};
 // Throttle and brake come from the circle, unless a pedal is pressed: then the pedals decide
 function drive(){const p=pedal.u||pedal.d;keys.u=p?pedal.u:aimY<-.2?1:0;keys.d=p?pedal.d:aimY>.45?1:0}
-function aim(e){const q=stick.getBoundingClientRect(),R=q.width/2*.8;let x=(e.clientX-q.left-q.width/2)/R,y=(e.clientY-q.top-q.height/2)/R;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}
- aimX=x;aimY=y;const t=Math.pow(Math.min(1,Math.max(0,(Math.abs(x)-.14)/.76)),1.5);keys.l=x<0?t:0;keys.r=x>0?t:0;drive()}
+function aim(e){const q=stick.getBoundingClientRect(),R=q.width/2*.8;const x=Math.max(-1,Math.min(1,(e.clientX-sx0)/TRAVEL)),y=Math.max(-1,Math.min(1,(e.clientY-q.top-q.height/2)/R));
+ aimX=x;aimY=y;const t=Math.pow(Math.min(1,Math.max(0,(Math.abs(x)-.06)/.94)),1.35);keys.l=x<0?t:0;keys.r=x>0?t:0;drive()}
 function letGo(e){if(e&&e.pointerId!==sid)return;sid=null;aimX=aimY=0;keys.l=keys.r=0;drive()}
-stick.onpointerdown=e=>{e.preventDefault();if(sid!==null)return;sid=e.pointerId;try{stick.setPointerCapture(sid)}catch(x){}aim(e)};
+stick.onpointerdown=e=>{e.preventDefault();if(sid!==null)return;sid=e.pointerId;sx0=e.clientX;try{stick.setPointerCapture(sid)}catch(x){}aim(e)};
 stick.onpointermove=e=>{if(e.pointerId===sid&&!paused)aim(e)};
 stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=letGo;
 document.querySelectorAll('[data-p]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(x){}pedal[b.dataset.p]=1;b.classList.add('on');drive()};
  b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>{pedal[b.dataset.p]=0;b.classList.remove('on');drive()}});
+// Tilt steering (portrait and sideways), auto throttle, steering help
+let tiltOn=false,auto=TOUCH,help=TOUCH,roll=0,zero=0,seen=false,omsg=false;
+try{const o=JSON.parse(localStorage.getItem('raceCtl'));if(o){tiltOn=!!o.t;auto=!!o.a;help=!!o.h}}catch(e){}
+const saveCtl=()=>{try{localStorage.setItem('raceCtl',JSON.stringify({t:tiltOn,a:auto,h:help}))}catch(e){}};
+function onTilt(e){if(e.beta==null||e.gamma==null)return;seen=true;const b=e.beta*Math.PI/180,c=e.gamma*Math.PI/180,gx=Math.cos(b)*Math.sin(c),gy=-Math.sin(b);
+ const a=((screen.orientation?screen.orientation.angle:window.orientation||0)+360)%360,s=a===90?-gy:a===270?gy:a===180?-gx:gx;roll=Math.asin(Math.max(-1,Math.min(1,s)))*180/Math.PI}
+const tiltSteer=()=>{const d=roll-zero;return Math.sign(d)*Math.min(1,Math.max(0,Math.abs(d)-2.5)/22)};
+function noTilt(){tiltOn=false;omsg=true;showOpts()}
+async function askTilt(){omsg=false;try{const D=window.DeviceOrientationEvent;if(!D)throw 0;if(D.requestPermission&&await D.requestPermission()!=='granted')throw 0;
+ addEventListener('deviceorientation',onTilt);setTimeout(()=>{if(tiltOn&&!seen)noTilt()},1500)}catch(e){noTilt()}}
+function showOpts(){for(const[id,on,text]of[['ot',tiltOn,T.tilt],['oa',auto,T.auto],['oh',help,T.help]]){const b=$(id);b.textContent=(on?'✓ ':'')+text;b.className=on?'on':'';b.setAttribute('aria-pressed',on)}$('omsg').textContent=omsg?T.noTilt:''}
+$('ot').onclick=()=>{tiltOn=!tiltOn;omsg=false;saveCtl();showOpts();if(tiltOn)askTilt()};
+$('oa').onclick=()=>{auto=!auto;saveCtl();showOpts()};
+$('oh').onclick=()=>{help=!help;saveCtl();showOpts()};
 // Steering wheel picture: turns with the real steering, shows gear and revs
 let shown='';const leds=[...document.querySelectorAll('#leds circle')];
 function drawWheel(){if(!TOUCH)return;const v=Math.hypot(car.vx,car.vy),gear=Math.min(5,Math.floor(v/200)),rpm=Math.min(1,(v-gear*200)/200),q=stick.offsetWidth;
  const back=car.vx*Math.sin(car.a)-car.vy*Math.cos(car.a)<-5,n=run&&count<=0&&intro<=0?Math.round(rpm*9):0,tag=back?'R':v<5?'N':String(gear+1);
- const turnTo=sid!==null?aimX:wheel;knob.style.transform='translate('+aimX*q*.07+'px,'+aimY*q*.1+'px) rotate('+turnTo*75+'deg)';
+ const turnTo=sid!==null&&aimX?aimX:wheel;knob.style.transform='translate('+aimX*q*.2+'px,'+aimY*q*.1+'px) rotate('+turnTo*75+'deg)';
  if(tag+n!==shown){shown=tag+n;$('gear').textContent=tag;leds.forEach((x,i)=>x.style.opacity=i<n?1:.18)}}
-function start(){setPause(false);unlockVoice();hush();reset();count=3;intro=3.5;fin=0;flag=0;who=$('name').value.trim();try{localStorage.setItem('raceName',who)}catch(e){}run=true;sound();crowd();say();$('menu').style.display='none';if(document.activeElement)document.activeElement.blur()}
+function start(){setPause(false);unlockVoice();hush();reset();zero=Math.abs(roll)<12?roll:0;if(TOUCH&&tiltOn)askTilt();count=3;intro=3.5;fin=0;flag=0;who=$('name').value.trim();try{localStorage.setItem('raceName',who)}catch(e){}run=true;sound();crowd();say();$('menu').style.display='none';if(document.activeElement)document.activeElement.blur()}
 $('go').onclick=start;
 $('name').onkeydown=e=>{if(e.key==='Enter')start()};
 function step(dt){
@@ -309,13 +335,15 @@ function step(dt){
  let bd=1e9,bi=0;for(let i=0;i<P.length;i++){const d=(car.x-P[i].x)**2+(car.y-P[i].y)**2;if(d<bd){bd=d;bi=i}}
  const off=bd>(HALF+8)**2,near=bi>idx-60&&bi<idx+120;car.off=off;car.lost=!off&&!near;if(!off&&near)idx=bi;
  // The wheel turns smoothly; at low speed there is always enough lock for a hairpin
- const want=(keys.r||0)-(keys.l||0),rate=(Math.abs(want)<Math.abs(wheel)?9:2.5+sens*.6)*dt;wheel+=Math.max(-rate,Math.min(rate,want-wheel));
+ const gas=keys.u||(TOUCH&&auto&&!keys.d?1:0);car.gas=gas;
+ const want=(keys.r||0)-(keys.l||0)||(TOUCH&&tiltOn?tiltSteer():0),rate=(Math.abs(want)<Math.abs(wheel)?9:2.5+sens*.6)*dt;wheel+=Math.max(-rate,Math.min(rate,want-wheel));
  const steer=wheel,low=Math.max(turn,.6),grip=low+(turn-low)*Math.max(0,Math.min(1,(Math.abs(f)-150)/300));
  car.a+=steer*grip*(keys.h?3.6:2.6)*Math.max(-1,Math.min(1,f/140))*(1-Math.min(.35,Math.abs(f)/1500))*dt;
- if(keys.u)f+=(!off&&f<600?620:330)*dt;
+ if(gas)f+=(!off&&f<600?620:330)*dt;
  if(keys.d)f-=(f>0?520:160)*dt;
  f=Math.max(-120,f*(1-(off?2.6:DRAG)*dt));
- l*=Math.exp(-(keys.h?.9:GRIP)*dt);
+ l*=Math.exp(-(keys.h?.9:GRIP*(TOUCH&&help?1.5:1))*dt);
+ if(TOUCH&&help&&!off&&!keys.h&&f>60){let d=dir(Math.min(P.length-2,bi+5))-car.a;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)<1.1)car.a+=d*2*(1-.6*Math.abs(steer))*dt}
  if(keys.h)f*=1-.6*dt;
  car.vx=fx*f+rx*l;car.vy=fy*f+ry*l;car.x+=car.vx*dt;car.y+=car.vy*dt;
  if(Math.abs(l)>60){marks.push({x:car.x-fx*12,y:car.y-fy*12,a:car.a});if(marks.length>600)marks.shift()}
