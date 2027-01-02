@@ -517,4 +517,5 @@ document.querySelector('header').addEventListener('click',e=>{const b=e.target.c
 function boot(){lang();if(M.S&&!(M.S.N>1&&M.S.city?.length===M.S.N&&M.S.powers?.length&&M.S.ppl?.length&&M.S.st?.length===M.S.ppl.length))M.S=null;if(M.S){W=build(M.S.seed,M.S.N);sel=M.S.own.indexOf(M.S.turn);setupOn=true}show()}
 try{boot()}catch(e){console.error(e);M.S=null;keep();setupOn=false;show()}
 }</script>
-<script>if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
+<script>if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script><script src="bee.js" data-menu='#setup' data-block='#siege,#mar,#cave,#cd,#dlg'></script>
+</body></html>
