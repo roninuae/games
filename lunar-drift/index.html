@@ -406,10 +406,10 @@ Original: https://roninuae.github.io/games/lunar-drift/ -->
     #loginInput { user-select: text; width: 230px; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--border); background: rgba(9,13,22,.8); color: #fff; text-align: center; font-size: 16px; }
   /* Author line and copyright seal in the menu */
     .author { display: flex; align-items: center; justify-content: center; gap: 10px; color: #ffd266; text-align: left; font-size: 13px; line-height: 1.3; margin-top: 12px; flex: none; }
-    .author svg { flex: none; width: 68px; height: 68px; transform: rotate(-10deg); }
+    .author svg,.author img { flex: none; width: 68px; height: 68px; transform: rotate(-10deg); }.author img{transform:none!important}@media(max-width:400px){.overlay .author,.author{gap:7px;font-size:12px}}
     .author b { display: block; font-size: 16px; }
     html[lang="ru"] .a-en, html:not([lang="ru"]) .a-ru { display: none; }
-    @media (max-height: 640px) { .author svg { width: 50px; height: 50px; } .author { font-size: 12px; } .author b { font-size: 14px; } }
+    @media (max-height: 640px) { .author svg,.author img { width: 50px; height: 50px; } .author { font-size: 12px; } .author b { font-size: 14px; } }
   /* Phones: fit and ergonomics */
     #gameCanvas { width: 100%; height: 100%; }
     @media (pointer: coarse) {
@@ -435,7 +435,7 @@ Original: https://roninuae.github.io/games/lunar-drift/ -->
       .overlay { padding: 8px calc(env(safe-area-inset-right, 0px) + 12px) 8px calc(env(safe-area-inset-left, 0px) + 12px); }
       .overlay h1 { font-size: clamp(26px, 5vw, 40px) !important; margin-top: 4px; margin-bottom: 4px; }
       .overlay .author { margin-top: 6px; font-size: 11px; }
-      .overlay .author svg { width: 46px; height: 46px; }
+      .overlay .author svg,.author img { width: 46px; height: 46px; }
       .overlay .author b { font-size: 13px; }
       .overlay .dev { margin-top: 6px; }
       .overlay:not(#menuOverlay) .stat-line, .overlay:not(#menuOverlay) button { margin-top: 8px; }
@@ -549,7 +549,7 @@ Original: https://roninuae.github.io/games/lunar-drift/ -->
       <span>R</span> — рестарт &nbsp;•&nbsp; <span>P / ESC</span> — пауза<br />Дальность прыжка — время удержания, угол — положение курсора или пальца
     </div>
     <div class="dev">Разработчик: E.M.I.L. © 2026</div>
-    <div class="author"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><path id="sealA" fill="none" d="M60 60m-42 0a42 42 0 1 1 84 0a42 42 0 1 1 -84 0"/></defs><g fill="none" stroke="currentColor"><circle cx="60" cy="60" r="57" stroke-width="3"/><circle cx="60" cy="60" r="34" stroke-width="1.5"/></g><text class="a-ru" fill="currentColor" font-weight="700" font-size="12"><textPath href="#sealA" textLength="258">ВСЕ ПРАВА ЗАЩИЩЕНЫ • 2027 •</textPath></text><text class="a-en" fill="currentColor" font-weight="700" font-size="12"><textPath href="#sealA" textLength="258">ALL RIGHTS RESERVED • 2027 •</textPath></text><text x="60" y="76" text-anchor="middle" fill="currentColor" font-weight="700" font-size="46">©</text></svg><span><span class="a-ru">Автор игры<b>Эмиль Маммадов</b>© 2027 Все права защищены</span><span class="a-en">Game author<b>Emil Mammadov</b>© 2027 All rights reserved</span></span></div>
+    <div class="author"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><path id="sealA" fill="none" d="M60 60m-42 0a42 42 0 1 1 84 0a42 42 0 1 1 -84 0"/></defs><g fill="none" stroke="currentColor"><circle cx="60" cy="60" r="57" stroke-width="3"/><circle cx="60" cy="60" r="34" stroke-width="1.5"/></g><text class="a-ru" fill="currentColor" font-weight="700" font-size="12"><textPath href="#sealA" textLength="258">ВСЕ ПРАВА ЗАЩИЩЕНЫ • 2027 •</textPath></text><text class="a-en" fill="currentColor" font-weight="700" font-size="12"><textPath href="#sealA" textLength="258">ALL RIGHTS RESERVED • 2027 •</textPath></text><text x="60" y="76" text-anchor="middle" fill="currentColor" font-weight="700" font-size="46">©</text></svg><span><span class="a-ru">Автор игры<b>Эмиль Маммадов</b>© 2027 Все права защищены</span><span class="a-en">Game author<b>Emil Mammadov</b>© 2027 All rights reserved</span></span><img src="ronin.webp" width="68" height="68" alt="Ronin"></div>
   </div>
 
   <div id="gameOverOverlay" class="overlay hidden">

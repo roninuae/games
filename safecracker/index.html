@@ -139,7 +139,7 @@ background:radial-gradient(80% 60% at 30% 12%,#2f6a5c,transparent),linear-gradie
 
 /* автор */
 .foot{grid-row:5;display:flex;align-items:center;justify-content:center;gap:9px;color:var(--brass);font-size:13px;line-height:1.15}
-.foot svg{width:42px;height:42px;flex:none;transform:rotate(-10deg)}
+.foot svg,.foot img{width:42px;height:42px;flex:none;transform:rotate(-10deg)}.foot img{transform:none!important}
 .foot b{display:block;font-size:15px;font-weight:800;color:var(--hi)}
 
 /* меню: дверь сейфа во весь экран */
@@ -190,7 +190,7 @@ background:radial-gradient(70% 45% at 50% 38%,#37806f,transparent),linear-gradie
 @media(max-height:620px) and (orientation:portrait){
 .app{gap:7px;grid-template-rows:auto auto minmax(0,1fr) minmax(0,2.5fr) auto}h1{font-size:21px}.ico{width:36px;height:38px}.switch button{min-height:34px;font-size:15px}
 .door{padding:13px;gap:5px}.wins{padding:4px}.wins i{width:36px;height:34px;font-size:24px}.knob{width:48px;height:48px;font-size:11px}
-.foot svg{width:32px;height:32px}.foot{font-size:12px}.foot b{font-size:13px}.ask{gap:4px}.ask p{font-size:13px}.chips{gap:5px}.chips button:not(.win){font-size:15px;line-height:1}.row{min-height:29px}.row b{font-size:19px}
+.foot svg,.foot img{width:32px;height:32px}.foot{font-size:12px}.foot b{font-size:13px}.ask{gap:4px}.ask p{font-size:13px}.chips{gap:5px}.chips button:not(.win){font-size:15px;line-height:1}.row{min-height:29px}.row b{font-size:19px}
 .inside{padding-top:8px}.res h2{font-size:21px}.res strong{font-size:30px}.gold{flex-basis:30%}#again2{top:13px;right:12px;width:34px;height:34px}
 .turn p{font-size:15px}.turn{gap:2px}.app.ai{grid-template-rows:auto auto minmax(0,1.6fr) minmax(0,2.1fr) auto}.memo{padding:4px 12px;font-size:13px}.memo b{font-size:15px}.memo input{height:34px;width:100px;font-size:21px}}
 @media(min-width:600px) and (min-height:900px){
@@ -199,13 +199,13 @@ background:radial-gradient(70% 45% at 50% 38%,#37806f,transparent),linear-gradie
 .note header,.row span{font-size:19px}.row{min-height:42px}.row b{font-size:27px}.log p{font-size:20px}
 .door{padding:26px;gap:14px}.wins i{width:70px;height:68px;font-size:44px}.knob{width:84px;height:84px;font-size:17px}.knob svg{width:32px;height:32px}
 .ask p{font-size:20px}.chips{flex-basis:280px;gap:9px}.chips button:not(.win){font-size:25px}.chips .win{font-size:21px}
-.res h2{font-size:38px}.res strong{font-size:64px}.res p{font-size:21px}.foot{font-size:16px}.foot b{font-size:19px}.foot svg{width:58px;height:58px}}
+.res h2{font-size:38px}.res strong{font-size:64px}.res p{font-size:21px}.foot{font-size:16px}.foot b{font-size:19px}.foot svg,.foot img{width:58px;height:58px}}
 /* экран боком: блокнот слева, сейф справа */
 @media(orientation:landscape) and (max-height:899px){
 .app{max-width:1060px;max-height:760px;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px 18px}.app.ai{grid-template-rows:auto auto minmax(0,1fr) auto}
 .brand{grid-area:1/1}.switch{grid-area:2/1}.note{grid-area:3/1}.foot{grid-area:4/1;justify-content:flex-start}.safe{grid-area:1/2/5/3}}
 @media(orientation:landscape) and (max-height:500px){
-h1{font-size:clamp(15px,2.5vw,22px)}.brand{gap:5px}.ico{width:36px;height:36px}.switch button{min-height:33px;font-size:14px}.foot svg{width:30px;height:30px}.foot{font-size:11px}.foot b{font-size:13px}
+h1{font-size:clamp(15px,2.5vw,22px)}.brand{gap:5px}.ico{width:36px;height:36px}.switch button{min-height:33px;font-size:14px}.foot svg,.foot img{width:30px;height:30px}.foot{font-size:11px}.foot b{font-size:13px}
 .door{padding:14px;gap:5px}.wins{padding:4px}.wins i{width:38px;height:34px;font-size:24px}.ask{gap:6px}.row{min-height:28px}.row b{font-size:19px}.row span{gap:8px;font-size:14px}
 .inside{padding-top:10px}#again2{top:14px}.turn p{font-size:16px}.memo{padding:4px 10px;gap:8px;font-size:12px}.memo b{font-size:13px}.memo input{height:34px;width:92px;font-size:20px}}
 @media(max-height:620px) and (orientation:portrait){
@@ -269,7 +269,7 @@ h1{font-size:clamp(15px,2.5vw,22px)}.brand{gap:5px}.ico{width:36px;height:36px}.
   </main>
   <footer class="foot">
     <svg viewBox="0 0 120 120" aria-hidden="true"><defs><path id="seal" d="M60 60m-42 0a42 42 0 1 1 84 0a42 42 0 1 1 -84 0"/></defs><g fill="none" stroke="currentColor"><circle cx="60" cy="60" r="57" stroke-width="3"/><circle cx="60" cy="60" r="34" stroke-width="1.5"/></g><text fill="currentColor" font-family="Alegreya Sans,system-ui" font-weight="800" font-size="13"><textPath href="#seal" textLength="258" data-t="seal"></textPath></text><text x="60" y="76" text-anchor="middle" fill="currentColor" font-family="Alegreya Sans,system-ui" font-weight="800" font-size="46">©</text></svg>
-    <span data-h="author"></span>
+    <span data-h="author"></span><img src="ronin.webp" width="42" height="42" alt="Ronin">
   </footer>
 </div>
 <div class="menu" id="menu">
@@ -293,7 +293,7 @@ h1{font-size:clamp(15px,2.5vw,22px)}.brand{gap:5px}.ico{width:36px;height:36px}.
     </nav>
     <footer class="foot">
     <svg viewBox="0 0 120 120" aria-hidden="true"><defs><path id="seal2" d="M60 60m-42 0a42 42 0 1 1 84 0a42 42 0 1 1 -84 0"/></defs><g fill="none" stroke="currentColor"><circle cx="60" cy="60" r="57" stroke-width="3"/><circle cx="60" cy="60" r="34" stroke-width="1.5"/></g><text fill="currentColor" font-family="Alegreya Sans,system-ui" font-weight="800" font-size="13"><textPath href="#seal2" textLength="258" data-t="seal"></textPath></text><text x="60" y="76" text-anchor="middle" fill="currentColor" font-family="Alegreya Sans,system-ui" font-weight="800" font-size="46">©</text></svg>
-    <span data-h="author"></span>
+    <span data-h="author"></span><img src="ronin.webp" width="42" height="42" alt="Ronin">
     </footer>
   </div>
 </div>

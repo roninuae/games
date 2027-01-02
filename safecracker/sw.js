@@ -1,6 +1,6 @@
 // Offline support: fresh version from the network first, saved copy when offline
-const CACHE='safecracker-v1';
-const FILES=['./','manifest.webmanifest','icon-192.png','icon-512.png','fonts/alegreya-sans-cyrillic-500-normal.woff2','fonts/alegreya-sans-cyrillic-800-normal.woff2','fonts/alegreya-sans-latin-500-normal.woff2','fonts/alegreya-sans-latin-800-normal.woff2','fonts/yeseva-one-cyrillic-400-normal.woff2','fonts/yeseva-one-latin-400-normal.woff2'];
+const CACHE='safecracker-v2';
+const FILES=['./','ronin.webp','manifest.webmanifest','icon-192.png','icon-512.png','fonts/alegreya-sans-cyrillic-500-normal.woff2','fonts/alegreya-sans-cyrillic-800-normal.woff2','fonts/alegreya-sans-latin-500-normal.woff2','fonts/alegreya-sans-latin-800-normal.woff2','fonts/yeseva-one-cyrillic-400-normal.woff2','fonts/yeseva-one-latin-400-normal.woff2'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('safecracker-')&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
