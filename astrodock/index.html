@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<!-- ASTRODOCK 7000
+© 2027 Emil Mammadov (github.com/roninuae). Все права защищены. All rights reserved.
+Копирование, изменение и распространение без письменного разрешения автора запрещены.
+Original: https://roninuae.github.io/games/astrodock/ -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ASTRODOCK 7000</title>
+<meta name="claude:search" content="ASTRODOCK 7000, медитативная 3D-игра о строительстве космического линкора на орбитальной верфи. Игрок добывает руду на астероидах, подбирает и поворачивает детали по голограмме, смотрит глазами роботов и запускает готовый корабль в свой флот. Тёмный космос, кремовый корпус с оранжевой полосой, жёлтые краны. Relaxing spaceship building shipyard simulator, no enemies, no timers.">
+<meta name="theme-color" content="#020407">
+<meta name="description" content="Постройте космический линкор длиной пять километров: добывайте руду на астероидах, собирайте корпус по голограмме и наблюдайте за роботами. Без врагов и спешки.">
+<link rel="canonical" href="https://roninuae.github.io/games/astrodock/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="ASTRODOCK">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ASTRODOCK 7000">
+<meta property="og:description" content="Постройте космический линкор длиной пять километров: добывайте руду на астероидах, собирайте корпус по голограмме и наблюдайте за роботами. Без врагов и спешки.">
+<meta property="og:url" content="https://roninuae.github.io/games/astrodock/">
+<meta property="og:image" content="https://roninuae.github.io/games/astrodock/preview.jpg">
+<style>
+@font-face{font-family:Jura;font-weight:400;font-display:swap;src:url(fonts/jura-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Jura;font-weight:400;font-display:swap;src:url(fonts/jura-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Jura;font-weight:600;font-display:swap;src:url(fonts/jura-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Jura;font-weight:600;font-display:swap;src:url(fonts/jura-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Jura;font-weight:700;font-display:swap;src:url(fonts/jura-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Jura;font-weight:700;font-display:swap;src:url(fonts/jura-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+/* Космос почти чёрный, интерфейс из дымчатого стекла, бирюза голограммы, янтарь рабочих огней */
+:root{--ink:#e8eef0;--dim:#9fb0b6;--cy:#35d6e6;--am:#ffb347;--gl:rgba(9,18,24,.78);--ln:rgba(150,200,215,.24);
+--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#020407;color:var(--ink);color-scheme:dark;font:600 15px/1.45 Jura,"Segoe UI",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--gl);border:1px solid var(--ln);border-radius:8px;min-height:44px;padding:0 14px;touch-action:manipulation}
+button:hover{border-color:var(--cy)}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+button.on{border-color:var(--cy);color:var(--cy);background:rgba(16,60,70,.8)}
+button.main{background:var(--cy);color:#03161a;border-color:var(--cy);font-weight:700}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+#ui{position:fixed;inset:0;pointer-events:none;transition:opacity .5s}
+#ui>*{pointer-events:auto}
+body.clean #ui,body.film #ui{opacity:0;visibility:hidden}
+#show{position:fixed;right:calc(14px + var(--sr));bottom:calc(14px + var(--sb));opacity:.35}
+#show:hover{opacity:1}
+#head{position:absolute;left:calc(20px + var(--sl));top:calc(14px + var(--st));width:290px;pointer-events:none!important}
+#head h1{margin:0;font-size:23px;font-weight:400;letter-spacing:.24em;line-height:1.2}
+#bar{display:flex;align-items:center;gap:10px;margin:6px 0 4px}
+#bar i{flex:1;height:8px;border:1px solid var(--ln);border-radius:5px;overflow:hidden;background:rgba(0,0,0,.5)}
+#bar b{display:block;height:100%;width:0;background:var(--cy);transition:width .8s}
+#stage{font-size:15px}#jobs{margin-top:6px;font-size:13px;color:var(--dim);text-shadow:0 1px 3px #000}
+#jobs button{pointer-events:auto;display:block;min-height:30px;padding:2px 10px;margin-top:4px;font-size:13px;text-align:left}
+#time{position:absolute;right:calc(18px + var(--sr));top:calc(14px + var(--st));display:flex;gap:6px}
+#time button{min-width:46px;padding:0 10px}
+#side{position:absolute;right:calc(18px + var(--sr));top:calc(70px + var(--st));display:grid;gap:6px;width:104px}
+#side button{padding:0 8px;font-size:14px}
+#res{position:absolute;left:calc(20px + var(--sl));bottom:calc(18px + var(--sb));display:grid;gap:2px;font-size:13px}
+#res button{display:grid;grid-template-columns:10px 76px auto;gap:8px;align-items:center;min-height:28px;padding:0 10px 0 8px;border-color:transparent;background:rgba(6,12,16,.6);text-align:left;font-size:13px}
+#res i{width:10px;height:10px;border-radius:3px}#res b{text-align:right;font-variant-numeric:tabular-nums}
+#res .low b{color:var(--am)}
+#tray{position:absolute;left:50%;bottom:calc(18px + var(--sb));transform:translateX(-50%);display:flex;gap:10px;padding:10px;background:var(--gl);border:1px solid var(--ln);border-radius:12px}
+.card{position:relative;width:138px;height:118px;padding:4px;display:flex;flex-direction:column;align-items:center;touch-action:none;background:#0b151b;cursor:grab}
+.card canvas{width:100%;height:64px;display:block;pointer-events:none}
+.card span{font-size:13px;line-height:1.15;text-align:center}.card em{font-style:normal;font-size:13px;color:var(--dim);white-space:nowrap}
+.card em u{color:var(--am);text-decoration:none}.card small{position:absolute;right:7px;top:3px;font-size:13px;color:var(--dim)}
+.card.on{background:#0d2a32}
+#tools{flex:none;display:grid;gap:6px;align-content:center}#tools button{font-size:14px;padding:0 10px}
+#msg{position:absolute;left:50%;bottom:calc(178px + var(--sb));transform:translateX(-50%);max-width:min(560px,80vw);text-align:center;padding:7px 16px;border-radius:8px;background:rgba(5,12,16,.72);opacity:0;transition:opacity .7s;pointer-events:none!important}
+#msg.v{opacity:1}
+#turn{position:absolute;transform:translate(-50%,24px);display:flex;gap:6px}
+#camb{position:absolute;left:50%;bottom:calc(18px + var(--sb));transform:translateX(-50%);display:flex;gap:8px;align-items:center;padding:10px;border-radius:12px;background:var(--gl);border:1px solid var(--ln)}
+#camb div{width:min(300px,44vw);text-align:center;line-height:1.25}#camb small{display:block;color:var(--dim);font-size:13px;height:34px;overflow:hidden}
+#vis{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,6,8,.75) 100%)}
+.tag{position:absolute;left:0;top:0;min-height:30px;padding:2px 10px;font-size:13px;white-space:nowrap}
+#panel{position:absolute;right:calc(134px + var(--sr));top:calc(70px + var(--st));width:330px;max-height:calc(100% - 270px);overflow:auto;padding:14px 16px;border-radius:12px;background:rgba(8,16,21,.93);border:1px solid var(--ln)}
+#panel h2,dialog h2{margin:0 0 8px;font-size:20px;line-height:1.15}#panel p,dialog p{margin:0 0 10px;color:var(--dim)}
+.row{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--ln)}.row>div{flex:1}.row small{display:block;color:var(--dim);font-size:13px}
+.row button{padding:0 11px;font-size:14px}
+.sw{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}.sw button{width:44px;padding:0;border-width:2px}.sw button.on{border-color:#fff}
+textarea,input[type=text]{width:100%;background:#050b0f;border:1px solid var(--ln);border-radius:8px;padding:10px;font-size:16px;-webkit-user-select:text;user-select:text}
+textarea{height:80px;font-size:13px}
+@media(max-width:1060px){.card{width:106px}}
+@media(max-width:760px),(max-height:520px){
+#head{width:190px;left:calc(12px + var(--sl))}#head h1{font-size:17px}#stage{font-size:13px}#time{right:calc(10px + var(--sr));gap:4px}#time button{min-width:40px;padding:0 6px}
+#side{right:calc(10px + var(--sr));width:84px}#side button{font-size:13px;min-height:40px;padding:0 4px}
+#res{left:0;right:0;bottom:calc(164px + var(--sb));display:flex;overflow-x:auto;padding:0 10px;scrollbar-width:none}#res button{display:flex;flex:none;gap:6px}
+#tray{left:6px;right:6px;transform:none;padding:6px;gap:5px;bottom:calc(8px + var(--sb));flex-wrap:wrap}.card{flex:1;width:auto;height:96px;padding:2px}.card canvas{height:42px}.card span,.card em{font-size:12px}
+#tools{display:flex;width:100%;order:-1}#tools button{flex:1;min-height:38px}
+#msg{bottom:calc(204px + var(--sb));width:88vw;max-width:520px;font-size:14px}#panel{left:10px;right:10px;width:auto;top:calc(118px + var(--st));max-height:46%}
+}
+@media(max-height:520px){#tray{left:110px;right:110px;flex-wrap:nowrap}#tools{width:auto;order:0;display:grid}#res{bottom:calc(116px + var(--sb));left:0;right:110px}#msg{bottom:calc(150px + var(--sb))}#side{gap:3px}#side button{min-height:34px}#panel{right:110px;left:auto;width:300px;top:60px;max-height:70%}}
+</style>
+<canvas id="c" tabindex="0" aria-label="Орбитальная верфь, трёхмерный вид"></canvas>
+<div id="vis" hidden></div>
+<div id="ui" hidden>
+ <div id="tags"></div>
+ <div id="head"><h1 id="dock">DOCK 01</h1><div id="bar"><i><b></b></i><span id="pct">0%</span></div><div id="stage"></div><div id="jobs"></div></div>
+ <div id="time"></div>
+ <div id="side"></div>
+ <div id="res"></div>
+ <div id="msg" role="status"></div>
+ <div id="tray"><div id="cards" style="display:contents"></div><div id="tools"><button id="brot">Повернуть</button><button id="bhint">Подсказка</button></div></div>
+ <div id="camb" hidden><button id="cprev" aria-label="Предыдущий робот">◀</button><div><b id="cname"></b><small id="cstate"></small></div><button id="cnext" aria-label="Следующий робот">▶</button><button id="cexit">Выйти</button></div>
+ <div id="turn" hidden><button id="tgo" class="main">Повернуть</button><button id="tno">Отмена</button></div>
+ <div id="panel" hidden></div>
+</div>
+<button id="show" hidden>Показать интерфейс</button>
+<style>
+#start{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:calc(6vh + var(--sb)) 6vw;background:linear-gradient(0deg,rgba(1,4,7,.9),rgba(1,4,7,.1) 62%,transparent);transition:opacity 1.2s}
+#start h1{margin:0;font-size:clamp(34px,7.4vw,92px);font-weight:400;letter-spacing:.14em;line-height:1.02}
+#start p{margin:12px 0 22px;max-width:520px;font-size:17px;color:#cbd8dc}
+#start .b{display:flex;gap:10px;flex-wrap:wrap}#start .b button{min-height:52px;padding:0 28px;font-size:17px}
+#author{display:flex;align-items:center;gap:12px;margin-top:24px;font-size:13px;line-height:1.3;color:#cbd8dc}#author svg,#author img{width:52px;height:52px;flex:none}#author b{display:block;font-size:16px;color:var(--ink)}
+#start.off{opacity:0;pointer-events:none}
+dialog{background:rgba(8,16,21,.96);color:var(--ink);border:1px solid var(--ln);border-radius:14px;padding:22px;width:min(440px,92vw);max-height:90vh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.25)}dialog label{display:block;margin:12px 0 5px}dialog .f{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.cls{display:grid;gap:8px}.cls button{text-align:left;padding:8px 14px}.cls small{display:block;color:var(--dim);font-size:13px}
+</style>
+<div id="start"><h1>ASTRODOCK<br>7000</h1><p id="intro">Орбитальная верфь, восемь видов роботов и линкор длиной пять километров. Спешить некуда.</p>
+<div class="b"><button class="main" id="go" disabled>Загрузка верфи…</button></div><div id="author"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><path id="seal" d="M60 60m-42 0a42 42 0 1 1 84 0a42 42 0 1 1 -84 0"/></defs><g fill="none" stroke="currentColor"><circle cx="60" cy="60" r="57" stroke-width="3"/><circle cx="60" cy="60" r="34" stroke-width="1.5"/></g><text fill="currentColor" font-family="Jura,system-ui" font-weight="700" font-size="12"><textPath href="#seal" textLength="258">ВСЕ ПРАВА ЗАЩИЩЕНЫ • 2027 •</textPath></text><text x="60" y="76" text-anchor="middle" fill="currentColor" font-family="Jura,system-ui" font-weight="700" font-size="46">©</text></svg><span>Автор игры <b>Эмиль Маммадов</b>© 2027 Все права защищены</span><img src="ronin.webp" width="52" height="52" alt="Ronin"></div></div>
+<dialog id="dlg"></dialog>
+<script src="three.min.js"></script>
+<style>#ui.only>*:not(#msg){display:none!important}</style><script>
+'use strict';
+/* ===== 1. Основа ===== */
+const T=THREE,$=i=>document.getElementById(i),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const PI=Math.PI,MOB=matchMedia('(pointer:coarse)').matches;
+function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const canvas=$('c');
+const R=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
+R.setPixelRatio(1);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(42,1,.5,9000);
+
+/* Шум для астероидов */
+function h3(x,y,z){let n=Math.imul(x,374761393)+Math.imul(y,668265263)+Math.imul(z,2147483647)|0;n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967295}
+function n3(x,y,z){const a=Math.floor(x),b=Math.floor(y),c=Math.floor(z);let u=x-a,v=y-b,w=z-c;u=u*u*(3-2*u);v=v*v*(3-2*v);w=w*w*(3-2*w);
+ const L=(i,j)=>lerp(h3(a,b+i,c+j),h3(a+1,b+i,c+j),u);return lerp(lerp(L(0,0),L(1,0),v),lerp(L(0,1),L(1,1),v),w)}
+
+/* Текстуры листов обшивки */
+function plateTex(base,line,seed,dirty){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d'),r=rng(seed);
+ g.fillStyle=base;g.fillRect(0,0,512,512);
+ const cut=(x,y,w,h,d)=>{if(d&&(w>70||h>70||r()<.55)&&w>22&&h>22){if(w>h*(.7+r()*.6)){const k=Math.round(w*(.3+r()*.4)/8)*8;cut(x,y,k,h,d-1);cut(x+k,y,w-k,h,d-1)}else{const k=Math.round(h*(.3+r()*.4)/8)*8;cut(x,y,w,k,d-1);cut(x,y+k,w,h-k,d-1)}return}
+  const v=r();g.fillStyle=`rgba(${v<.5?'0,0,0':'255,255,255'},${Math.abs(v-.5)*dirty})`;g.fillRect(x,y,w,h);g.strokeStyle=line;g.lineWidth=1.6;g.strokeRect(x+.5,y+.5,w,h);
+  if(r()<.25){g.fillStyle='rgba(0,0,0,.3)';for(let i=6;i<w-4;i+=8)g.fillRect(x+i,y+4,1.5,1.5)}};
+ cut(0,0,512,512,7);
+ for(let i=0;i<60;i++){g.fillStyle=`rgba(30,20,10,${r()*.07})`;g.fillRect(r()*512,r()*512,2+r()*5,20+r()*90)}
+ const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
+const texHull=plateTex('#f2f0ec','rgba(40,36,30,.5)',7,.22),texDark=plateTex('#b9bcc2','rgba(0,0,0,.75)',21,.75);
+
+/* Материалы. У каждого корабля свой набор, чтобы окраска и свет менялись отдельно */
+const std=(o)=>new T.MeshStandardMaterial({vertexColors:true,...o});
+const winU=()=>({uWave:{value:-1e6},uCol:{value:new T.Color('#ffb45e')},uIdle:{value:.3}});
+function winMat(u){return new T.ShaderMaterial({uniforms:u,side:T.DoubleSide,vertexShader:'attribute vec2 aw;varying vec2 v;void main(){v=aw;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'varying vec2 v;uniform float uWave,uIdle;uniform vec3 uCol;void main(){float on=step(v.x,uWave)*(.55+.9*fract(v.y*7.3));float id=step(v.y,uIdle)*.7;float k=max(on,id);gl_FragColor=vec4(mix(vec3(.012,.014,.018),uCol*1.7,min(k,1.5)),1.);\n#include <colorspace_fragment>\n}'})}
+const shared={
+ hull:std({color:'#e0d6c2',map:texHull,bumpMap:texHull,bumpScale:.35,roughness:.62,metalness:.15}),
+ dark:std({color:'#4a4d54',map:texDark,bumpMap:texDark,bumpScale:.8,roughness:.55,metalness:.6}),
+ steel:std({color:'#8b8f96',map:texDark,roughness:.42,metalness:.7}),
+ copper:std({color:'#d9743f',roughness:.3,metalness:.85}),
+ yel:std({color:'#eda80f',roughness:.5,metalness:.2}),
+ lamp:new T.MeshBasicMaterial({vertexColors:true,color:new T.Color(3,3,3)}),
+ glass:std({color:'#7fffb0',roughness:.1,metalness:.1,emissive:'#1f9a50',emissiveIntensity:.8})};
+function shipMats(o={}){const u=winU();return{...shared,u,win:winMat(u),stripe:std({color:o.stripe||'#cf4a1c',map:texHull,roughness:.6,metalness:.15}),
+ reac:new T.MeshBasicMaterial({vertexColors:true,color:'#0c3540'}),drive:new T.MeshBasicMaterial({vertexColors:true,color:'#05070a'}),
+ rad:std({color:'#33363c',roughness:.5,metalness:.5,emissive:'#ff3a10',emissiveIntensity:0})}}
+
+/* Сборщик геометрии: складывает много мелких тел в один меш на материал */
+class Kit{constructor(r=Math.random){this.m={};this.r=r}
+ add(mat,geo,mx,tint){let g=geo.index?geo.toNonIndexed():geo;if(mx){g=g===geo?geo.clone():g;g.applyMatrix4(mx)}
+  const b=this.m[mat]||(this.m[mat]={p:[],n:[],u:[],c:[],w:[]}),p=g.attributes.position.array,n=g.attributes.normal.array;tint=tint||1;
+  const t=Array.isArray(tint)?tint:[tint,tint,tint],rw=this.r();
+  for(let i=0;i<p.length;i+=3){const x=p[i],y=p[i+1],z=p[i+2],a=Math.abs(n[i]),e=Math.abs(n[i+1]),f=Math.abs(n[i+2]);b.p.push(x,y,z);b.n.push(n[i],n[i+1],n[i+2]);b.c.push(...t);
+   if(a>e&&a>f)b.u.push(z/34,y/34);else if(e>f)b.u.push(x/34,z/34);else b.u.push(x/34,y/34);b.w.push(x,rw)}return this}
+ box(mat,x,y,z,a,b,c,t,rx=0,ry=0,rz=0){return this.add(mat,BOX,new T.Matrix4().compose(V(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),V(a,b,c)),t)}
+ tbox(mat,x,y,z,a,b,c,ka,kc,t,sh=0){const g=new T.BoxGeometry(a,b,c),p=g.attributes.position;for(let i=0;i<p.count;i++)if(p.getY(i)>0){p.setX(i,p.getX(i)*ka+sh);p.setZ(i,p.getZ(i)*kc)}const q=g.toNonIndexed();q.computeVertexNormals();return this.add(mat,q,new T.Matrix4().makeTranslation(x,y,z),t)}
+ cyl(mat,x,y,z,r1,r2,h,ax='y',n=16,t){const m=new T.Matrix4();if(ax==='x')m.makeRotationZ(-PI/2);if(ax==='z')m.makeRotationX(PI/2);m.setPosition(x,y,z);return this.add(mat,new T.CylinderGeometry(r2,r1,h,n),m,t)}
+ sph(mat,x,y,z,r,t,sy=1){return this.add(mat,new T.SphereGeometry(r,20,12),new T.Matrix4().makeScale(1,sy,1).setPosition(x,y,z),t)}
+ rod(mat,a,b,r,t){const d=b.clone().sub(a),l=d.length(),m=new T.Matrix4().compose(a.clone().add(b).multiplyScalar(.5),new T.Quaternion().setFromUnitVectors(V(0,1,0),d.normalize()),V(1,1,1));return this.add(mat,new T.BoxGeometry(r,l,r),m,t)}
+ quad(mat,a,b,c,d){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([...a,...b,...c,...a,...c,...d].flatMap(v=>v),3));g.computeVertexNormals();return this.add(mat,g,null,1)}
+}
+const BOX=new T.BoxGeometry(1,1,1).toNonIndexed();
+function geoFrom(b,c){const g=new T.BufferGeometry(),p=new Float32Array(b.p);for(let i=0;i<p.length;i+=3){p[i]-=c.x;p[i+1]-=c.y;p[i+2]-=c.z}
+ g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(b.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(b.u,2));g.setAttribute('color',new T.Float32BufferAttribute(b.c,3));g.setAttribute('aw',new T.Float32BufferAttribute(b.w,2));return g}
+function kitGroup(k,mats,c=V(),sh=true){const g=new T.Group();for(const m in k.m){const o=new T.Mesh(geoFrom(k.m[m],c),mats[m]);if(sh&&m!=='win'&&m!=='lamp'&&m!=='reac'&&m!=='drive'){o.castShadow=o.receiveShadow=true}g.add(o)}return g}
+
+/* ===== 2. Корабль: форма корпуса и 113 деталей ===== */
+const CLS=[{n:'Линкор',d:'5,0 км. Классический силуэт, сильное бронирование.',km:'5,0',L:240,W:17,H:15,tp:.58,p:1.7,lift:5,tw:1},
+ {n:'Носитель',d:'4,6 км. Широкий корпус, просторные палубы.',km:'4,6',L:222,W:22,H:13,tp:.64,p:2.3,lift:2,tw:.85},
+ {n:'Дальний разведчик',d:'5,4 км. Узкий и вытянутый, для долгих маршрутов.',km:'5,4',L:258,W:13.5,H:13.5,tp:.46,p:1.45,lift:8,tw:.8}];
+const ST=[['Силовой каркас','Сегмент киля',{Fe:110}],['Поперечные конструкции','Шпангоут',{Fe:90,Ni:20}],['Реакторные отсеки','Реактор',{W:120,Pt:60,Ni:70}],['Энергетические магистрали','Магистраль',{Cu:160}],
+ ['Двигательные установки','Двигатель',{Ti:130,W:120,Ni:50}],['Внутренние помещения','Жилой модуль',{Fe:80,Si:60,Cu:30}],['Жизнеобеспечение','Модуль жизнеобеспечения',{Ice:200,Ti:50,Si:40}],['Командный центр','Надстройка',{Ti:110,Si:100,Pt:50}],
+ ['Ангары','Ангар',{Fe:140,Ti:80,Cu:40}],['Вооружение','Башня',{W:90,Ni:70,Si:30}],['Бронирование','Броневой пояс',{Ti:130,W:40}],['Внешняя обшивка','Обшивка',{Ti:70,Fe:50}],['Освещение','Световая линия',{Cu:40,Si:50}],['Диагностика и запуск','',{}]];
+function design(ci){const S=CLS[ci],r=rng(100+ci),parts=[];
+ const k=t=>{let s=t<S.tp?1:1-Math.pow((t-S.tp)/(1-S.tp),S.p);if(t<.08)s*=.88+.12*t/.08;return Math.max(s,.05)};
+ const X=t=>(t-.5)*S.L,dy=t=>S.lift*Math.pow(clamp((t-.5)/.5),2);
+ const pt=(t,a,o=0)=>{const c=Math.cos(a),s=Math.sin(a),q=k(t),oo=o*Math.min(1,q*2.5);return V(X(t),dy(t)+(S.H*q+oo)*Math.sign(s)*Math.pow(Math.abs(s),.8),(S.W*q+oo)*Math.sign(c)*Math.pow(Math.abs(c),.8))};
+ const top=t=>dy(t)+S.H*k(t);
+ // изогнутая плита с толщиной
+ const slab=(K,m,t0,t1,a0,a1,o0,o1,nt,na,tint)=>{const pos=[],id=[];const grid=(f,nu,nv,fl)=>{const b=pos.length/3;for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const p=f(i/nu,j/nv);pos.push(p.x,p.y,p.z)}
+   for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const A=b+i*(nv+1)+j,B=A+nv+1;fl?id.push(A,A+1,B,B,A+1,B+1):id.push(A,B,A+1,B,B+1,A+1)}};
+  const F=(u,v,o)=>pt(lerp(t0,t1,u),lerp(a0,a1,v),o),fl=a1>a0;
+  grid((u,v)=>F(u,v,o1),nt,na,!fl);grid((u,v)=>F(u,v,o0),nt,na,fl);
+  grid((u,v)=>F(u,0,lerp(o0,o1,v)),nt,1,fl);grid((u,v)=>F(u,1,lerp(o0,o1,v)),nt,1,!fl);grid((u,v)=>F(0,v,lerp(o0,o1,u)),1,na,fl);grid((u,v)=>F(1,v,lerp(o0,o1,u)),1,na,!fl);
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(id);g.computeVertexNormals();
+  // нормали наружу
+  const c=F(.5,.5,(o0+o1)/2),P=F(.5,.5,o1);const n=V().fromBufferAttribute(g.attributes.normal,Math.floor((nt+1)*(na+1)/2));if(n.dot(P.sub(c))<0){const q=g.index.array;for(let i=0;i<q.length;i+=3){const z=q[i];q[i]=q[i+1];q[i+1]=z}g.computeVertexNormals()}
+  K.add(m,g,null,tint)};
+ const wins=(K,t0,t1,a,o,step,p=.8,h=.022)=>{for(let t=t0;t<t1;t+=step){if(r()>p)continue;const d=step*.3;K.quad('win',pt(t-d,a-h,o).toArray(),pt(t+d,a-h,o).toArray(),pt(t+d,a+h,o).toArray(),pt(t-d,a+h,o).toArray())}};
+ const block=(K,x,y,z,a,b,c,n,m='dark')=>{K.box(m,x,y,z,a,b,c,.8);for(let i=0;i<n;i++){const s=r()<.5?1:-1,f=r();const u=.8+r()*a*.16,v=.5+r()*b*.2,w=.4+r()*1.1,px=x+(r()-.5)*(a-u),py=y+(r()-.5)*(b-v);
+   if(f<.7)K.box(r()<.3?'steel':m,px,py,z+s*(c/2),u,v,w,.55+r()*.7);else K.box(r()<.3?'steel':m,px,y+s*b/2,z+(r()-.5)*(c-2),u,w,1+r()*2,.55+r()*.7)}
+  for(const s of[1,-1])for(let yy=y-b/2+.7;yy<y+b/2-.4;yy+=1.35)for(let xx=x-a/2+.6;xx<x+a/2-.5;xx+=.95)if(r()<.5)K.quad('win',[xx,yy,z+s*(c/2+.06)],[xx+.5,yy,z+s*(c/2+.06)],[xx+.5,yy+.34,z+s*(c/2+.06)],[xx,yy+.34,z+s*(c/2+.06)])};
+ const P=(st,key,name,K,out,o={})=>{const bb=new T.Box3();for(const m in K.m){const a=K.m[m].p;for(let i=0;i<a.length;i+=3)bb.expandByPoint(V(a[i],a[i+1],a[i+2]))}
+  parts.push({id:parts.length,st,key,name,K,c:bb.getCenter(V()),ext:bb.getSize(V()),out:V(...out).normalize(),ax:o.ax?V(...o.ax):null,dep:o.dep,cost:ST[st][2]})};
+ const q2=x=>x.toFixed(2);
+ // 1 киль
+ for(let i=0;i<8;i++){const K=new Kit(r),t0=.05+i*.113,t1=t0+.109,a=Math.min(2.3,.34*S.H*k(t0)),b=Math.min(2.3,.34*S.H*k(t1)),y0=dy(t0),y1=dy(t1),x0=X(t0),x1=X(t1);
+  for(const[s,c]of[[1,1],[1,-1],[-1,1],[-1,-1]])K.rod('steel',V(x0,y0+s*a,c*a),V(x1,y1+s*b,c*b),.55,.9);K.rod('dark',V(x0,y0,0),V(x1,y1,0),1.5*b/2.3+.3,1.1);
+  const n=6;for(let j=0;j<=n;j++){const u=j/n,w=lerp(a,b,u),x=lerp(x0,x1,u),y=lerp(y0,y1,u);for(const s of[1,-1]){K.box('steel',x,y+s*w,0,.45,.45,w*2);K.box('steel',x,y,s*w,.45,w*2,.45)}
+   if(j<n){const x2=lerp(x0,x1,(j+1)/n),y2=lerp(y0,y1,(j+1)/n),w2=lerp(a,b,(j+1)/n);for(const s of[1,-1]){K.rod('steel',V(x,y-w,s*w),V(x2,y2+w2,s*w2),.28,.7);K.rod('steel',V(x,y+s*w,-w),V(x2,y2+s*w2,w2),.28,.7)}K.box('lamp',x+1,y+w+.3,w,.3,.16,.3,[.9,.55,.2])}}
+  P(0,'k'+q2(a)+q2(b),'Сегмент киля',K,[0,.5,1])}
+ // 2 шпангоуты
+ for(let i=0;i<14;i++){const K=new Kit(r),t=.075+i*.0635,w=.55/S.L,q=k(t),th=Math.max(.5,2*q);slab(K,'steel',t-w,t+w,0,PI*2-.0001,-.3-th,-.3,1,40,1.05);slab(K,'steel',t-w*1.7,t+w*1.7,0,PI*2-.0001,-.5-th*.2,-.25,1,40,.8);
+  const kr=Math.min(2.3,.34*S.H*q);for(let j=0;j<8;j++){const a=j*PI/4+PI/8,e=pt(t,a,-.8-th);K.rod('steel',V(X(t),dy(t)+Math.sin(a)*kr,Math.cos(a)*kr),e,.5*Math.max(.4,q),.75)}
+  for(let j=0;j<10;j++){const e=pt(t,j*PI/5+.2,-.9-th);K.box('lamp',e.x+.8,e.y,e.z,.25,.25,.25,[.9,.5,.18])}
+  P(1,'r'+q2(q),'Шпангоут',K,[0,.7,1])}
+ // 3 реакторы
+ for(let i=0;i<4;i++){const K=new Kit(r),t=.108+i*.0635,x=X(t),R0=Math.min(S.W,S.H)*.44;K.cyl('dark',x,0,0,R0*.72,R0*.72,10,'x',24,.9);K.cyl('reac',x,0,0,R0*.78,R0*.78,4.4,'x',28);for(const s of[-4.4,-2.5,2.5,4.4]){K.add('steel',new T.TorusGeometry(R0*.82,.62,8,28),new T.Matrix4().makeRotationY(PI/2).setPosition(x+s,0,0))}
+  for(let j=0;j<10;j++){const a=j*PI/5;K.box('steel',x,Math.sin(a)*R0*.92,Math.cos(a)*R0*.92,9.6,.6,.9,.8,-a)}for(let j=0;j<3;j++){const a=j*PI*2/3;K.rod('copper',V(x+5.4,Math.sin(a)*R0*.5,Math.cos(a)*R0*.5),V(x+5.4,Math.sin(a+1.2)*R0*.9,Math.cos(a+1.2)*R0*.9),.5)}
+  P(2,'re','Реактор',K,[0,.9,.9])}
+ // 4 магистрали
+ for(const s of[1,-1])for(let i=0;i<3;i++){const K=new Kit(r),t0=.08+i*.165,t1=t0+.16;for(let j=0;j<5;j++){const a0=.62-j*.085,pp=[];const A=(a)=>s>0?a:PI-a;for(let e=0;e<=8;e++){const u=e/8,a=a0-(u>.32?.42:0)-(u>.7?.38:0);pp.push(pt(lerp(t0,t1,clamp(u+j*.012)),A(a),-3.5))}
+   K.add('copper',new T.TubeGeometry(new T.CatmullRomCurve3(pp,false,'catmullrom',.2),36,.42,7),null,.75+r()*.45)}
+  for(let j=0;j<4;j++){const e=pt(lerp(t0,t1,.1+j*.27),s>0?.1:PI-.1,-3.8);block(K,e.x,e.y,e.z,3.4,2.6,1.8,4)}
+  P(3,'p'+s,'Магистраль',K,[0,.25,s],{ax:[0,0,1]})}
+ // 5 двигатели
+ {const K=new Kit(r),x=X(.02),h=S.H*1.55,w=S.W*1.55;block(K,x,0,0,S.L*.05,h,w,70);for(const s of[1,-1]){K.tbox('hull',x-1,s*h*.5,0,S.L*.055,3,w*.96,.8,.86,.95);for(const e of[1,-1]){K.box('hull',x-1,s*h*.3,e*w*.52,S.L*.05,h*.3,1.6,.9+r()*.1)}}for(let i=0;i<9;i++)K.cyl('copper',x+S.L*.027,-h*.3+i*1.3,w*.3,.45,.45,5,'x',8);P(4,'eb','Двигательный блок',K,[-1,.2,0])}
+ const ey=S.H*.46,ez=S.W*.46,er=Math.min(S.H,S.W)*.43,dp=parts.length-1;
+ for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]]){const K=new Kit(r),x=X(0)-1.5,prof=[[.55,0],[.62,-2],[.86,-5],[1,-9],[1.04,-14],[1.0,-15],[.96,-14.6],[.9,-9],[.7,-4],[.34,-1.4],[.3,-1]].map(([q,l])=>new T.Vector2(q*er,l)).reverse();const g=new T.LatheGeometry(prof,36);K.add('dark',g,new T.Matrix4().makeRotationZ(-PI/2).setPosition(x+2,a*ey,b*ez),.62);
+  for(let j=0;j<18;j++){const an=j*PI/9;K.box('steel',x-8.6,a*ey+Math.sin(an)*er*1.03,b*ez+Math.cos(an)*er*1.03,9,.22,.34,.6,-an)}for(const l of[-5,-9,-12.6])K.add('steel',new T.TorusGeometry(er*(l<-8?1.04:.9),.3,6,36),new T.Matrix4().makeRotationY(PI/2).setPosition(x+2+l,a*ey,b*ez),.7);
+  K.cyl('drive',x-1.2,a*ey,b*ez,er*.6,er*.6,.3,'x',28);P(4,'en','Маршевый двигатель',K,[-1,0,0],{dep:dp})}
+ // 6 палубы
+ for(let i=0;i<6;i++)for(const s of[1,-1]){const t=.395+i*.0635,q=k(t+.02),K=new Kit(r),h=S.H*q*.58,w=S.W*q*1.34,l=S.L*.0635-2.4,kr=Math.min(2.3,.34*S.H*q)+.5,x=X(t);block(K,x,dy(t)+s*(kr+h/2),0,l,h,w,26);for(let j=0;j<3;j++){K.box('steel',x,dy(t)+s*(kr+h*(.2+j*.33)),0,l+.6,.25,w+2.6,.9);}
+  P(5,'d'+s+q2(q),s>0?'Верхняя палуба':'Нижняя палуба',K,[0,s*.8,1],{ax:[1,0,0]})}
+ // 7 жизнеобеспечение
+ for(const s of[1,-1]){const K=new Kit(r),x=X(.36),y=-S.H*.3,z=s*S.W*.5,q=S.H*.27;K.sph('steel',x-q*.9,y,z,q,[.75,.95,1.15]);K.sph('steel',x+q*.9,y,z,q,[.75,.95,1.15]);K.box('dark',x,y-q*.8,z,q*3.6,1,q*1.3);for(let i=0;i<4;i++)K.rod('copper',V(x-q*1.6+i*q,y+q*.5,z),V(x-q*1.3+i*q,y+q*1.5,z),.35);K.box('lamp',x,y,z+s*q*.9,.7,.5,.3,[.3,.9,1]);P(6,'w','Водный резервуар',K,[0,-.3,s])}
+ for(const t of[.275,.345]){const K=new Kit(r),x=X(t),y=top(t)+.4;K.tbox('hull',x,y+.6,0,13,1.8,12,.92,.9);K.cyl('dark',x,y+1.8,0,5.3,5.3,.8,'y',28);K.sph('glass',x,y+2,0,4.9,1,.72);for(let j=0;j<6;j++)K.add('steel',new T.TorusGeometry(4.95,.13,5,24,PI),new T.Matrix4().makeScale(1,.72,1).multiply(new T.Matrix4().makeRotationY(j*PI/6)).setPosition(x,y+2,0));for(let j=0;j<12;j++)K.box('lamp',x+Math.cos(j*PI/6)*5.4,y+2.3,Math.sin(j*PI/6)*5.4,.3,.3,.3,[.5,1,.6]);P(6,'g','Купол оранжереи',K,[0,1,.2])}
+ // 8 командный центр
+ {const x=X(.5),y=top(.5),z=S.tw,tr=(nm,a,b,c,yy,ka,kc,dep,sh)=>{const K=new Kit(r);K.tbox('dark',x+sh,yy+b/2,0,a,b,c,.95,.9,.8);K.tbox('hull',x+sh,yy+b*.86,0,a*1.03,b*.34,c*1.06,ka,kc);K.tbox('hull',x+sh,yy+b*.18,0,a*1.01,b*.26,c*1.03,.97,.95,.9);
+   for(const s of[1,-1]){for(let e=0;e<2;e++)for(let xx=-a/2+1;xx<a/2-1;xx+=.9)if(r()<.75)K.quad('win',[x+sh+xx,yy+b*(.38+e*.17),s*c*.495],[x+sh+xx+.5,yy+b*(.38+e*.17),s*c*.495],[x+sh+xx+.5,yy+b*(.38+e*.17)+.34,s*c*.49],[x+sh+xx,yy+b*(.38+e*.17)+.34,s*c*.49]);
+    for(let j=0;j<16;j++)K.box(r()<.4?'hull':'dark',x+sh+(r()-.5)*a*.85,yy+b*(1+r()*.12),s*r()*c*.36,1+r()*4,.5+r(),.8+r()*2,.7+r()*.4)}return K};
+  const d0=parts.length;P(7,'t1','Основание надстройки',tr('',46*z,4.6,17*z,y-.3,.9,.84,0,0),[0,1,.3],{ax:[0,1,0]});P(7,'t2','Штабной ярус',tr('',31*z,4.6,12.5*z,y+4.3,.86,.8,0,-2),[0,1,.3],{ax:[0,1,0],dep:d0});P(7,'t3','Ходовой мостик',tr('',17*z,4.4,9*z,y+8.9,.72,.74,0,-4),[0,1,.3],{ax:[0,1,0],dep:d0+1});
+  const K=new Kit(r);K.box('dark',x-5,y+13.8,0,9*z,1.4,5*z);for(let i=0;i<11;i++){const hh=3+r()*8;K.cyl('steel',x-5+(r()-.5)*10*z,y+14+hh/2,(r()-.5)*5,.16,.06,hh,'y',5);}for(const e of[-4,2]){K.cyl('hull',x-5+e,y+16,0,.3,1.9,.9,'y',18);}K.box('lamp',x-5,y+19,0,.35,.35,.35,[1,.15,.1]);K.cyl('steel',x-5,y+16.5,0,.2,.2,5,'y',6);P(7,'t4','Антенный комплекс',K,[0,1,.3],{dep:d0+2})}
+ // 9 ангары
+ for(const t of[.27,.43])for(const s of[1,-1]){const K=new Kit(r),x=X(t),z=s*(S.W+1.6),y=-S.H*.34;K.tbox('hull',x,y+3.6,z,25,2,7,.94,.7);K.tbox('hull',x,y-3.4,z,25,1.6,7,1,1,.85);for(const e of[-1,1])K.box('hull',x+e*11.7,y,z,2,6,6.6,.9);K.box('dark',x,y,z-s*2.6,23,5.4,1.4,.8);K.box('lamp',x,y+2.3,z+s*1.2,20,.22,.3,[.45,.75,1]);K.box('lamp',x,y-2.3,z+s*2.9,21,.16,.2,[1,.6,.15]);for(let i=0;i<5;i++){K.tbox('steel',x-8+i*4,y-1.6,z+s*.4,2.3,1,3,.5,.6,1.2)}P(8,'h'+s,'Ангар',K,[0,0,s],{ax:[0,0,1]})}
+ // 10 башни
+ for(const t of[.645,.71,.775])for(const s of[1,-1]){const q=Math.max(.5,Math.min(1,k(t)*1.1)),K=new Kit(r),x=X(t),y=dy(t)+s*(S.H*k(t)+.3);K.cyl('dark',x,y+s*.5,0,3.6*q,3.6*q,1.4,'y',24);K.tbox(s>0?'hull':'dark',x,y+s*1.9*q,0,7*q,2.4*q,6*q,s>0?.75:1,s>0?.8:1);for(let j=-1;j<2;j++){K.cyl('steel',x+6.5*q,y+s*2*q,j*1.5*q,.45*q,.34*q,9*q,'x',10);}K.box('lamp',x-3*q,y+s*3.2*q,0,.3,.25,.3,[1,.5,.2]);P(9,'b'+s+q2(q),s>0?'Верхняя башня':'Нижняя башня',K,[0,s,.3],{ax:[0,1,0]})}
+ // 11 броня (днище), 12 обшивка (борта и палуба)
+ const n=10,t0=.05,dt=.093;
+ for(let i=0;i<n;i++){const a=t0+i*dt,b=a+dt-.0012,K=new Kit(r);for(let u=0;u<3;u++)for(let v=0;v<4;v++){const A=lerp(a,b,u/3),B=lerp(a,b,(u+1)/3)-.0007,C=-PI+.62+v*(PI-1.24)/4;slab(K,r()<.35?'hull':'dark',A,B,C+.008,C+(PI-1.24)/4-.008,-.2,.75+r()*.35,2,3,1.1+r()*.5)}for(const e of[-1,1])wins(K,a+.005,b-.004,-PI/2+e*.6,1.2,.004,.5);P(10,'a'+q2(k(a))+q2(k(b)),'Броневой пояс',K,[0,-1,.15],{ax:[0,1,0]})}
+ const rows=[-.61,-.36,-.1,.1,.27,.5,.84];
+ for(let i=0;i<n;i++)for(const s of[1,0,-1]){const a=t0+i*dt,b=a+dt-.0012,K=new Kit(r),kk=q2(k(a))+q2(k(b));
+  if(s){const A=x=>s>0?x:PI-x;for(let v=0;v<6;v++)for(let u=0;u<3;u++){const ta=lerp(a,b,u/3),tb=lerp(a,b,(u+1)/3)-.0005;slab(K,v===3?'stripe':'hull',ta,tb,A(rows[v]+.005),A(rows[v+1]-.005),0,.5+r()*.2,2,3,.9+r()*.14)}
+   for(const w of[-.24,.02,.38,.62])wins(K,a+.003,b-.002,A(w),.78,.0034,w===.38?.85:.5,.014);P(11,'s'+s+kk,s>0?'Правый борт':'Левый борт',K,[0,.1,s],{ax:[0,0,1]})}
+  else{for(let v=0;v<6;v++)for(let u=0;u<3;u++){const ta=lerp(a,b,u/3),tb=lerp(a,b,(u+1)/3)-.0006,w=(PI-1.7)/6,C=.85+v*w,m=(v===2||v===3)&&i<8?'dark':'hull';slab(K,m,ta,tb,C+.006,C+w-.006,0,m==='dark'?.25:.5+r()*.2,2,2,.88+r()*.16)}
+   for(let j=0;j<12;j++){const t=lerp(a+.01,b-.01,r()),p=pt(t,PI/2+(r()-.5)*.5,.5);K.box(r()<.5?'dark':'steel',p.x,p.y,p.z,1+r()*4,.5+r()*.9,1+r()*2,.6+r()*.6)}for(const e of[-.5,.5])wins(K,a+.004,b-.003,PI/2+e,.75,.004,.6,.014);P(11,'u'+kk,'Палубная обшивка',K,[0,1,.2],{ax:[0,1,0]})}}
+ // 13 освещение
+ for(const s of[1,-1])for(let i=0;i<3;i++){const K=new Kit(r),A=x=>s>0?x:PI-x,a=.07+i*.3,b=a+.285;for(let t=a;t<b;t+=.011){const p=pt(t,A(.46),.95);K.box('lamp',p.x,p.y,p.z,.9,.24,.24,[1,.8,.5]);}for(let t=a;t<b;t+=.033){const p=pt(t,A(-.56),.95);K.box('dark',p.x,p.y,p.z,.8,.5,.6);K.box('lamp',p.x,p.y-.1,p.z+s*.3,.6,.35,.3,[.7,.9,1])}const p=pt(b-.01,A(.2),1.1);K.box('lamp',p.x,p.y,p.z,1,1,.6,s>0?[.1,1,.35]:[1,.1,.08]);P(12,'l'+s+i,'Световая линия',K,[0,.2,s])}
+ return{S,parts,pt,k,X,top,er,ey,ez,slab}}
+const DES={};const des=c=>DES[c]||(DES[c]=design(c));
+
+/* Радиаторы, факелы, голограмма корпуса */
+function shipExtras(D,m){const g=new T.Group(),fins=[];
+ for(const s of[1,-1])for(const u of[1,-1]){const K=new Kit(rng(5));K.box('rad',0,0,9,S_L(D)*.17,.35,18);for(let i=0;i<9;i++)K.box('dark',-S_L(D)*.08+i*S_L(D)*.02,0,9,.4,.6,18);K.box('steel',0,0,18,S_L(D)*.175,.7,.6);const f=kitGroup(K,m);const p=D.pt(.17,s>0?u*.72:PI-u*.72,.6);f.position.copy(p);f.rotation.x=s>0?-u*.55:PI+u*.55;f.scale.z=.01;f.visible=false;fins.push(f);g.add(f)}
+ const pl=[];const gg=new T.CylinderGeometry(D.er*.3,D.er*.86,62,20,1,true);gg.rotateZ(PI/2);gg.rotateY(0);
+ const mt=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,uniforms:{uP:{value:0},uT:{value:0},uC:{value:new T.Color('#5fb4ff')}},vertexShader:'varying float x;varying vec3 n,w;void main(){x=position.x/62.+.5;n=normalMatrix*normal;vec4 p=modelViewMatrix*vec4(position,1.);w=-p.xyz;gl_Position=projectionMatrix*p;}',fragmentShader:'varying float x;varying vec3 n,w;uniform float uP,uT;uniform vec3 uC;void main(){float f=abs(dot(normalize(n),normalize(w)));float a=pow(x,2.2)*pow(f,1.6)*(.85+.15*sin(uT*30.+x*40.));gl_FragColor=vec4((uC*1.6+vec3(1.)*pow(x,9.))*a*uP,1.);}'});
+ for(const a of[1,-1])for(const b of[1,-1]){const o=new T.Mesh(gg,mt);o.position.set(D.X(0)-13-31,a*D.ey,b*D.ez);o.visible=false;pl.push(o);g.add(o)}
+ return{g,fins,pl,mt}}
+const S_L=D=>D.S.L;
+function power(s,{wave,reac=0,rad=0,drive=0,thr=0}){if(wave!=null)s.m.u.uWave.value=wave;s.m.reac.color.setRGB(.05+reac*.3,.2+reac*2.2,.25+reac*2.8);const c=new T.Color(s.drive||'#5fb4ff');s.m.drive.color.copy(c).multiplyScalar(.02+drive*4);s.x.mt.uniforms.uC.value.copy(c);s.x.mt.uniforms.uP.value=thr;s.x.pl.forEach(p=>{p.visible=thr>.01;p.scale.set(.3+.7*thr,1,1);p.position.x=s.D.X(0)-13-31*(.3+.7*thr)});s.x.fins.forEach(f=>{f.visible=rad>.01;f.scale.z=Math.max(.01,rad)});s.m.rad.emissiveIntensity=rad*.07}
+
+/* Целый корабль одним набором мешей, для флота */
+const MERGED={};function mergedGeo(ci){if(MERGED[ci])return MERGED[ci];const D=des(ci),o={};for(const p of D.parts)for(const m in p.K.m){const b=o[m]||(o[m]={p:[],n:[],u:[],c:[],w:[]}),s=p.K.m[m];for(const q in s)for(let i=0;i<s[q].length;i++)b[q].push(s[q][i])}
+ const r={};for(const m in o)r[m]=geoFrom(o[m],V());return MERGED[ci]=r}
+function fleetShip(d){const m=shipMats(d),D=des(d.cls),g=new T.Group(),q=mergedGeo(d.cls);for(const k in q)g.add(new T.Mesh(q[k],m[k]));const x=shipExtras(D,m);g.add(x.g);const s={g,m,x,D,d,drive:d.drive};dress(s);return s}
+function dress(s){const d=s.d;s.drive=d.drive||'#5fb4ff';s.m.stripe.color.set(d.stripe||'#cf4a1c');s.m.u.uCol.value.set(d.win||'#ffb45e');if(s.g&&!s.dock)power(s,{wave:1e6,reac:1,rad:1,drive:.5,thr:.12})}
+/* ===== 3. Мир: небо, планета, звёзды, астероиды, верфь ===== */
+const NOISE=`float h(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fb(vec3 p){float a=.5,s=0.;for(int i=0;i<7;i++){s+=a*ns(p);p=p*2.03+vec3(3.1,1.7,5.3);a*=.5;}return s;}
+vec3 dir(vec2 u){float t=u.y*3.14159265,p=(u.x-.5)*6.2831853;return vec3(-cos(p)*sin(t),-cos(t),sin(p)*sin(t));}`;
+const FSQ=new T.Mesh(new T.PlaneGeometry(2,2)),FC=new T.OrthographicCamera(-1,1,1,-1,0,1);FSQ.frustumCulled=false;
+const pass=(mat,rt)=>{FSQ.material=mat;R.setRenderTarget(rt);R.render(FSQ,FC);R.setRenderTarget(null)};
+const fsm=(u,f)=>new T.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 vUv;'+f});
+function bake(w,h,f){const rt=new T.WebGLRenderTarget(w,h,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,depthBuffer:false});rt.texture.wrapS=T.RepeatWrapping;rt.texture.anisotropy=8;pass(fsm({},NOISE+f),rt);return rt.texture}
+const QT=MOB?1024:2048;
+const planetTex=bake(QT,QT/2,`void main(){vec3 d=dir(vUv);vec3 w=vec3(fb(d*2.+4.),fb(d*2.+9.),fb(d*2.+17.))-.5;float c=fb(d*1.9+w*1.3+2.);float land=smoothstep(.515,.535,c);
+ float lat=abs(d.y);vec3 sea=mix(vec3(.008,.045,.13),vec3(.02,.16,.27),smoothstep(.42,.52,c));float q=fb(d*9.+w*2.);vec3 l=mix(vec3(.07,.11,.05),vec3(.26,.19,.1),smoothstep(.4,.62,q+.1-lat*.25));l=mix(l,vec3(.35,.33,.31),smoothstep(.58,.7,c+.12*q));
+ vec3 col=mix(sea,l,land);col=mix(col,vec3(.75,.82,.88),smoothstep(.8,.9,lat+.12*(q-.5)));
+ vec3 e=d;for(int i=0;i<5;i++){float f=float(i);vec3 o=normalize(vec3(sin(f*2.4+.5),.75*sin(f*4.1+1.),cos(f*2.4+.5)));float r=distance(e,o);float a=3.6*exp(-r*r*16.)*sign(o.y+.01);vec3 k=o;e=e*cos(a)+cross(k,e)*sin(a)+k*dot(k,e)*(1.-cos(a));}
+ vec3 w2=vec3(fb(e*3.+1.),fb(e*3.+7.),fb(e*3.+13.))-.5;float cl=fb(e*vec3(3.4,6.,3.4)+w2*2.2+20.);cl=smoothstep(.47,.74,cl+.05*sin(d.y*14.));gl_FragColor=vec4(sqrt(col),cl);}`);
+const skyTex=bake(QT,QT/2,`void main(){vec3 d=dir(vUv);vec3 w=vec3(fb(d*1.6+3.),fb(d*1.6+8.),fb(d*1.6+14.))-.5;float a=fb(d*2.2+w*2.4),b=fb(d*3.+w*3.+30.);float band=exp(-pow(dot(d,normalize(vec3(.35,.8,.45)))*2.6,2.));
+ float n=smoothstep(.45,.85,a)*(.25+band);vec3 c=mix(vec3(.05,.12,.16),vec3(.22,.08,.06),smoothstep(.35,.65,b))*n*1.1;c+=vec3(.09,.07,.055)*band*smoothstep(.3,.8,b);c*=1.-.75*smoothstep(.5,.66,fb(d*4.5+w*2.+50.))*band;gl_FragColor=vec4(sqrt(c*.55),1.);}`);
+const sky=new T.Mesh(new T.SphereGeometry(6000,32,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{m:{value:skyTex}},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 d;uniform sampler2D m;void main(){vec3 n=normalize(d);vec2 u=vec2(atan(n.z,-n.x)/6.2831853+.5,acos(-n.y)/3.14159265);vec3 c=textureLod(m,u,0.).rgb;gl_FragColor=vec4(c*c,1.);}'}));scene.add(sky);
+{const n=5200,p=[],c=[],s=[],r=rng(4);for(let i=0;i<n;i++){const v=V(r()-.5,r()-.5,r()-.5);if(v.length()>.5||v.length()<.05){i--;continue}v.normalize().multiplyScalar(5800);p.push(v.x,v.y,v.z);const b=Math.pow(r(),16)*2.4+.12+.2*r()*r(),t=r();c.push(b*(t<.3?1.15:.9),b*.95,b*(t>.6?1.2:.85));s.push(1.1+b*.9)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setAttribute('s',new T.Float32BufferAttribute(s,1));
+ var stars=new T.Points(g,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{uS:{value:1}},vertexShader:'attribute vec3 color;attribute float s;uniform float uS;varying vec3 c;void main(){c=color;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=s*uS;}',fragmentShader:'varying vec3 c;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(c*smoothstep(.5,.1,d),1.);}'}));scene.add(stars)}
+const PD=V(.79,-.59,-.17).normalize(),PR=700,PP=PD.clone().multiplyScalar(1400);
+const SQ=(()=>{const s=V(.9,.12,-.5).normalize();return s.sub(PD.clone().multiplyScalar(PD.dot(s))).normalize()})(),SAX=V().crossVectors(PD,SQ);
+const PU={m:{value:planetTex},a:{value:V(1,0,0)},b:{value:V(1,0,0)},t:{value:0},f:{value:1}};
+const planet=new T.Mesh(new T.SphereGeometry(PR,128,64),new T.ShaderMaterial({uniforms:PU,vertexShader:'varying vec3 o,n,w;void main(){o=normal;n=normalize(mat3(modelMatrix)*normal);vec4 p=modelMatrix*vec4(position,1.);w=cameraPosition-p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+ fragmentShader:NOISE+`varying vec3 o,n,w;uniform sampler2D m;uniform vec3 a,b;uniform float t,f;vec2 U(vec3 n){return vec2(atan(n.z,-n.x)/6.2831853+.5,acos(clamp(-n.y,-1.,1.))/3.14159265);}
+ void main(){vec3 q=normalize(o),N=normalize(n),E=normalize(w);vec2 u=U(q);vec2 dx=dFdx(u),dy=dFdy(u);if(abs(dx.x)>.5)dx.x=0.;if(abs(dy.x)>.5)dy.x=0.;vec3 c=textureGrad(m,u,dx,dy).rgb;c*=c;float s=sin(t),k=cos(t);vec3 q2=vec3(q.x*k+q.z*s,q.y,-q.x*s+q.z*k);vec2 v=U(q2);float cl=textureGrad(m,v,dx,dy).a;cl*=.75+.5*ns(q2*90.);
+ float la=dot(N,a),lb=dot(N,b);float day=smoothstep(-.12,.35,la)*.8+smoothstep(-.12,.35,lb)*.75;day=day*(.18+.82*f)+.1;float sp=pow(max(dot(reflect(-a,N),E),0.),60.)*step(c.r,.03)*(1.-cl);
+ float dt2=.5*ns(q2*210.)+.3*ns(q2*430.)+.2*ns(q2*900.);cl=clamp(cl*(.7+.6*dt2),0.,1.);c*=.75+.5*dt2;vec3 L=c*1.25*(1.-cl*.6)+vec3(.9,.95,1.)*cl*.4;vec3 col=L*day*vec3(1.,.97,.93)+vec3(1.,.7,.4)*sp*1.2;float night=1.-smoothstep(.1,.35,day);float land=smoothstep(.05,.09,c.r)*smoothstep(.55,.85,ns(q*26.))*smoothstep(.72,.95,ns(q*300.));col+=vec3(1.,.6,.25)*land*night*(1.-cl)*.9;
+ float fr=pow(1.-max(dot(N,E),0.),3.2);col+=vec3(.14,.45,1.)*fr*(.25+day*.6);float lm=max(col.r,max(col.g,col.b));col/=1.+.85*lm*lm;gl_FragColor=vec4(col,1.);}`}));
+planet.position.copy(PP);planet.quaternion.setFromUnitVectors(V(0,1,0),V(.5,.8,-.3).normalize()).multiply(new T.Quaternion().setFromAxisAngle(V(0,1,0),2.1));scene.add(planet);
+const atmo=new T.Mesh(new T.SphereGeometry(PR*1.028,96,48),new T.ShaderMaterial({side:T.BackSide,transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:PU,vertexShader:'varying vec3 n,w;void main(){n=normalize(mat3(modelMatrix)*normal);vec4 p=modelMatrix*vec4(position,1.);w=cameraPosition-p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',fragmentShader:'varying vec3 n,w;uniform vec3 a,b;void main(){float d=max(0.,-dot(normalize(n),normalize(w)));float k=pow(smoothstep(0.,.27,d),2.2);float l=.35+.9*smoothstep(-.3,.4,max(dot(n,a),dot(n,b)));gl_FragColor=vec4(vec3(.12,.42,1.)*k*l*1.1,1.);}'}));atmo.position.copy(PP);scene.add(atmo);
+function glowTex(f){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),q=g.createRadialGradient(128,128,0,128,128,128);f.forEach(([a,b])=>q.addColorStop(a,b));g.fillStyle=q;g.fillRect(0,0,256,256);return new T.CanvasTexture(c)}
+const gSun=glowTex([[0,'#fff'],[.14,'#fff'],[.17,'rgba(255,255,255,.42)'],[.3,'rgba(255,255,255,.13)'],[.6,'rgba(255,255,255,.03)'],[1,'rgba(255,255,255,0)']]),gDot=glowTex([[0,'#fff'],[.2,'rgba(255,255,255,.6)'],[1,'rgba(255,255,255,0)']]);
+const spr=(t,c,k,s)=>{const o=new T.Sprite(new T.SpriteMaterial({map:t,color:new T.Color(c).multiplyScalar(k),blending:T.AdditiveBlending,transparent:true,depthWrite:false}));o.scale.setScalar(s);return o};
+const sunA=spr(gSun,'#ff9a45',3.2,1150),sunB=spr(gSun,'#cfe2ff',3,760);scene.add(sunA,sunB);
+const lA=new T.DirectionalLight('#ffb070',2),lB=new T.DirectionalLight('#d8e6ff',1.6),key=new T.DirectionalLight('#fff1dc',2.5),hemi=new T.HemisphereLight('#24343f','#2f5f9a',.9);scene.add(lA,lB,key,key.target,hemi);
+key.position.set(-90,130,170);key.castShadow=true;key.shadow.mapSize.setScalar(MOB?1024:2048);Object.assign(key.shadow.camera,{left:-150,right:150,top:80,bottom:-80,near:20,far:460});key.shadow.bias=-.0006;key.shadow.normalBias=.35;
+{const s=new T.Scene(),m=(c,k)=>new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(k),side:T.DoubleSide});s.add(new T.Mesh(new T.SphereGeometry(50,16,8),m('#0b1218',1)));const pl=new T.Mesh(new T.SphereGeometry(20,24,12),m('#3f7fc8',1.1));pl.position.copy(PD).multiplyScalar(34);s.add(pl);
+ for(const[p,c,k,z]of[[[-15,24,26],'#ffe9cc',9,7],[[30,6,-18],'#ffb066',14,4],[[0,32,-10],'#8fa6b5',3,9],[[-34,4,-8],'#7f97a5',2.5,8]]){const b=new T.Mesh(new T.PlaneGeometry(z*2,z),m(c,k));b.position.set(...p);b.lookAt(0,0,0);s.add(b)}
+ const g=new T.PMREMGenerator(R);scene.environment=g.fromScene(s,.03).texture}
+// луна и спутники
+const moon=new T.Mesh(new T.SphereGeometry(70,40,24),new T.MeshStandardMaterial({color:'#8a8680',map:texDark,roughness:1,envMapIntensity:.15}));scene.add(moon);
+const sats=[];for(let i=0;i<5;i++){const s=spr(gDot,i%2?'#ffd9a0':'#a0e8ff',1.6,7);s.a=i*1.7;s.r=720+i*55;s.w=.02+i*.006;s.ax=V(Math.sin(i*2),1.4,Math.cos(i*3)).normalize();s.u=V(1,0,0).cross(s.ax).normalize();s.v=V().crossVectors(s.ax,s.u);scene.add(s);sats.push(s)}
+
+/* Ресурсы и астероиды */
+const RES={Fe:['Железо','#9c6b55'],Ti:['Титан','#b9c3cf'],Cu:['Медь','#e07b43'],Si:['Кремний','#6f8fd0'],Ni:['Никель','#9fb08a'],W:['Вольфрам','#8f7bb0'],Ice:['Лёд','#9be3f5'],Pt:['Платина','#f0e6c0']};
+const CAP=900;
+const AST=[['Кузня','Fe','Ni',[-90,52,-190],30],['Седой','Ti','Fe',[-235,-34,-165],22],['Рыжий','Cu','Fe',[-262,82,-62],17],['Кварц','Si','Ti',[-335,18,-255],26],['Тихий','Ni','Cu',[-148,-92,-245],23],['Тяжеловес','W','Ni',[92,128,-330],21],['Ледяной','Ice','Si',[-210,150,-232],19],['Зарница','Pt','W',[-6,96,-292],16]].map(([name,a,b,p,r],i)=>{
+ const g=new T.IcosahedronGeometry(1,MOB?24:36),q=g.attributes.position,col=[],C=new T.Color(RES[a][1]),off=i*13.7;
+ const rad=(x,y,z)=>{let f=.62*n3(x*1.3+off,y*1.3,z*1.3)+.3*n3(x*3.1+off,y*3.1,z*3.1)+.13*n3(x*8+off,y*8,z*8)+.05*n3(x*20+off,y*20,z*20);for(let k=0;k<5;k++){const c=V(Math.sin(k*3+off),Math.cos(k*5+off),Math.sin(k*7+off*2)).normalize(),d=Math.hypot(x-c.x,y-c.y,z-c.z)/(.28+.05*k);if(d<1.25)f+=d<1?-.13*(1-d*d)+.02:.02}return r*(.55+f*.85)};
+ const s=[1.25,.9,1];for(let j=0;j<q.count;j++){const x=q.getX(j),y=q.getY(j),z=q.getZ(j),R0=rad(x,y,z);q.setXYZ(j,x*R0*s[0],y*R0*s[1],z*R0*s[2]);const v=n3(x*6+off,y*6,z*6),e=ss(.62,.74,n3(x*4+off+5,y*4,z*4)),b0=.2+.22*v;col.push(lerp(b0,C.r,e*.75),lerp(b0*.97,C.g,e*.75),lerp(b0*.94,C.b,e*.75))}
+ g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();
+ const m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:a==='Ice'?.35:.93,metalness:0,envMapIntensity:.45}));m.position.set(...p);scene.add(m);
+ const spots=[],rr=rng(50+i);for(let k=0;k<5;k++){const d=V(rr()-.5+.3,rr()*.9-.1,rr()*.8+.35).normalize(),R0=rad(d.x,d.y,d.z),l=V(d.x*R0*s[0],d.y*R0*s[1],d.z*R0*s[2]);spots.push({p:l,n:d});}
+ const K=new Kit(rng(i));for(let k=0;k<9;k++)K.box(k%3?'dark':'steel',(rr()-.5)*6,rr()*1.4,(rr()-.5)*5,1+rr()*2,1+rr()*2.4,1+rr()*2,.9);K.cyl('steel',1,5,0,.5,.2,9,'y',5);for(let k=0;k<7;k++)K.box('lamp',(rr()-.5)*7,.8+rr()*2,(rr()-.5)*6,.35,.35,.35,[1,.6,.22]);K.box('lamp',1,9.6,0,.3,.3,.3,[1,.2,.1]);
+ const base=kitGroup(K,shared,V(),false);base.position.copy(spots[0].p);base.quaternion.setFromUnitVectors(V(0,1,0),spots[0].n);base.visible=false;m.add(base);
+ return{i,name,main:a,sec:b,m,r,spots,base,scanned:false,scan:0,want:0,pile:{},spin:V(.3+i*.1,1,.2).normalize(),w:.006+.002*(i%3)}});
+function spotW(a,k,h=0){const s=a.spots[k%5];return s.p.clone().addScaledVector(s.n,h).applyQuaternion(a.m.quaternion).add(a.m.position)}
+
+/* Док: рельсовые фермы и козловые краны */
+const dock=new T.Group();scene.add(dock);const gantries=[];
+{const K=new Kit(rng(9));for(const z of[46,-46])for(const q of[0]){const y=-20,a=1.7;for(const[s,c]of[[1,1],[1,-1],[-1,1],[-1,-1]])K.box('steel',0,y+s*a,z+c*a,380,.5,.5,.75);for(let x=-190;x<190;x+=4){for(const s of[1,-1]){K.rod('steel',V(x,y-a,z+s*a),V(x+4,y+a,z+s*a),.26,.6);K.box('steel',x,y+s*a,z,.35,.35,a*2,.6)}K.box('steel',x,y,z+a,.3,a*2,.3,.6)}for(let x=-188;x<190;x+=12)K.box('lamp',x,y+a+.5,z,.4,.35,.4,[1,.62,.25])}
+ dock.add(kitGroup(K,shared));
+ for(const[z,x]of[[46,-70],[46,40],[-46,-20],[-46,85]]){const k=new Kit(rng(x+200)),s=Math.sign(z);for(const e of[-4,4]){k.box('yel',e,-10,0,2.2,18,2.6);k.box('dark',e,-18.6,0,3.4,1.6,4.6)}k.box('yel',0,0,0,13,3,5);k.box('yel',0,2.3,-s*5,5,2.2,13);k.box('dark',0,.6,-s*12,3.4,2.6,2.4);k.box('yel',0,-6,0,7,1.2,1.6);for(const e of[-5,5]){k.box('dark',e,2,0,2,1.4,3.4);k.box('lamp',e,-1.8,-s*2.7,1.2,.5,.3,[1,.92,.75])}k.box('lamp',0,3.8,0,.5,.5,.5,[1,.45,.1]);for(let i=0;i<6;i++)k.box('dark',(i-2.5)*2,0,s*2.55,.9,1.6,.2,.6);
+  const g=kitGroup(k,shared);g.position.set(x,0,z);g.home=x;g.tx=x;scene.add(g);gantries.push(g)}}
+/* Перерабатывающая станция */
+const STN=V(-30,40,-112);const station=new T.Group();station.position.copy(STN);scene.add(station);let ring,smelt;
+{const k=new Kit(rng(77)),r=rng(78);k.cyl('hull',0,0,0,7,7,34,'x',28);for(const x of[-17,-6,6,17])k.cyl('steel',x,0,0,7.6,7.6,1.4,'x',28);k.box('dark',24,-1,0,16,13,15);k.box('hull',24,6.4,0,17,1.6,16);k.box('dark',24,-1,7.4,12,8,1,.5);for(let i=0;i<50;i++)k.box(r()<.5?'dark':'steel',(r()-.5)*40,(r()<.5?1:-1)*(6.5+r()*2),(r()-.5)*8,1+r()*4,1+r()*2,1+r()*2,.6+r()*.6);
+ for(const s of[1,-1]){k.box('steel',-24,0,s*14,1,1,26);for(let i=0;i<3;i++){k.box('dark',-24,0,s*(11+i*9),16,.3,8,[.25,.4,.9])}}k.cyl('dark',-22,0,0,5,3.4,8,'x',20);k.cyl('steel',2,14,0,1,.5,16,'y',8);k.box('lamp',2,22.4,0,.6,.6,.6,[1,.2,.12]);
+ for(let i=0;i<60;i++){const a=r()*PI*2,x=-15+r()*30;k.quad('win',[x,Math.sin(a)*7.06,Math.cos(a)*7.06],[x+.7,Math.sin(a)*7.06,Math.cos(a)*7.06],[x+.7,Math.sin(a+.07)*7.06,Math.cos(a+.07)*7.06],[x,Math.sin(a+.07)*7.06,Math.cos(a+.07)*7.06])}
+ for(const y of[-4.6,2.8])k.box('lamp',24,y,8,11,.3,.3,[1,.6,.2]);
+ const sm=shipMats();sm.u.uWave.value=1e6;station.add(kitGroup(k,sm));smelt=new T.Mesh(new T.CircleGeometry(3,24),new T.MeshBasicMaterial({color:'#ff6a1a'}));smelt.position.set(-26.1,0,0);smelt.rotation.y=-PI/2;station.add(smelt);
+ const q=new Kit(rng(3));q.add('hull',new T.TorusGeometry(17,1.5,10,64),new T.Matrix4().makeRotationY(PI/2));for(let i=0;i<4;i++)q.box('steel',0,0,0,.9,34,.9,1,i*PI/4);for(let i=0;i<70;i++){const a=i*PI*2/70;q.box('lamp',1.52,Math.sin(a)*17,Math.cos(a)*17,.1,.3,.7,[.6,.42,.2])}ring=kitGroup(q,sm);ring.position.x=-10;station.add(ring)}
+const FAB=STN.clone().add(V(24,-1,20)),INTAKE=STN.clone().add(V(-36,0,0));
+
+/* ===== 4. Голограммы ===== */
+const HT={value:0};
+const holo=(c,a)=>new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,uniforms:{uC:{value:new T.Color(c)},uA:{value:a},uT:HT},vertexShader:'varying vec3 n,w,o;void main(){vec4 q=modelMatrix*vec4(position,1.);o=q.xyz;n=normalize(mat3(modelMatrix)*normal);w=cameraPosition-q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',
+ fragmentShader:'varying vec3 n,w,o;uniform vec3 uC;uniform float uA,uT;void main(){float f=1.-abs(dot(normalize(n),normalize(w)));vec2 g=abs(fract(o.xy*.25)-.5);float l=smoothstep(.46,.5,max(g.x,g.y));float s=.75+.25*sin(o.x*.12-uT*1.3);gl_FragColor=vec4(uC*(.16+f*f*.9+l*.35)*s*uA,1.);}'});
+const hSlot=holo('#25cfe4',.26),hHi=holo('#35e6ff',1.05),hWarn=holo('#ffa733',.95),hHull=holo('#1fb4d0',.16),hQ=holo('#4f8cff',.45);
+const line=(c,o)=>new T.LineBasicMaterial({color:new T.Color(c),transparent:true,opacity:o,blending:T.AdditiveBlending,depthWrite:false});
+const eSlot=line('#35d6e6',.3),eHi=line('#8ff6ff',1),eWarn=line('#ffc060',1);
+
+/* ===== 5. Роботы ===== */
+const ROLE={scout:'Разведчик',miner:'Шахтёр',tug:'Буксировщик',hauler:'Транспортировщик',welder:'Сварщик',mount:'Монтажник',diag:'Диагност',repair:'Ремонтник'};
+const IDLE={scout:'Слушает эфир',miner:'Ждёт назначения',tug:'Ждёт груз',hauler:'Ждёт руду',welder:'Охлаждает горелку',mount:'Ждёт деталь',diag:'Калибрует сенсоры',repair:'Проверяет инструмент'};
+const BG={};function botGeo(role){if(BG[role])return BG[role];const k=new Kit(rng(role.length));
+ const thr=(x,y,z,s=.5)=>{k.cyl('dark',x,y,z,s*.7,s,s*1.6,'z',10);k.cyl('lamp',x,y,z-s*.85,s*.5,s*.5,.06,'z',10,[.25,.6,1])},eye=(x,y,z,s=.3)=>{k.cyl('dark',x,y,z,s*1.5,s*1.5,.3,'z',12);k.cyl('lamp',x,y,z+.18,s,s,.1,'z',12,[1,.96,.85])};
+ if(role==='tug'){k.box('yel',0,0,0,4.6,1.2,2.4);k.box('yel',0,.9,0,2.2,.8,1.8);for(const s of[1,-1]){k.box('yel',s*2.8,0,0,1.5,1.7,3);k.box('dark',s*2.8,.2,1.5,1,.9,.4);eye(s*1.1,0,1.3,.26);thr(s*2.8,0,-1.9,.6)}k.box('dark',0,-1,0,1.6,.8,1.4)}
+ if(role==='hauler'){k.box('dark',0,0,-.5,1,.7,7);k.box('yel',0,.3,3.6,2.4,1.9,2);eye(-.6,.3,4.7);eye(.6,.3,4.7);for(let i=0;i<3;i++)for(const s of[1,-1]){k.box(i%2?'steel':'hull',s*1.35,0,1.4-i*2,1.6,1.9,1.8);k.box('dark',s*1.35,1,1.4-i*2,1.3,.2,1.5)}for(const s of[1,-1])thr(s*1,0,-4.2,.75)}
+ if(role==='miner'){k.box('yel',0,0,-.3,2.6,1.7,2.6);k.box('dark',0,1,-.3,1.6,.5,1.8);k.cyl('steel',0,-.1,1.5,.75,.55,1,'z',14);k.cyl('steel',0,-.1,2.9,.6,.04,1.9,'z',8);for(const s of[1,-1]){k.box('steel',s*1.6,-.9,.4,.35,1.9,.35,1,.5);k.box('dark',s*1.6,-1.7,1,.9,.3,.9);eye(s*.9,.5,1.1,.22);thr(s*.8,0,-1.9,.42)}k.cyl('steel',0,1.2,-1,.85,.85,1.8,'x',14)}
+ if(role==='welder'){k.box('hull',0,0,0,2.2,1,2.4);k.box('dark',0,.6,-.3,1.4,.4,1.4);eye(0,.15,1.3,.32);for(const s of[1,-1]){for(const z of[.9,-.1,-1]){k.box('dark',s*1.5,.2,z,1.2,.25,.25,1,0,0,s*.5);k.box('steel',s*2.1,-.4,z,.22,1.3,.22)}thr(s*.7,0,-1.5,.35)}k.box('steel',.5,-.3,1.8,.25,.25,1.5);k.box('lamp',.5,-.3,2.6,.12,.12,.2,[.5,.8,1])}
+ if(role==='mount'){k.box('yel',0,0,0,2,2.4,1.7);k.box('hull',0,1.5,.1,1.1,.8,1.1);eye(0,1.5,.75,.26);for(const s of[1,-1]){k.box('dark',s*1.3,.7,0,.9,.9,.9);k.box('steel',s*1.7,.2,1.2,.45,.45,2.4,1,.2);k.box('dark',s*1.55,-.1,2.5,.25,.8,.7);k.box('dark',s*1.9,-.1,2.5,.25,.8,.7);thr(s*.7,-.6,-1.1,.45)}}
+ if(role==='scout'){k.cyl('hull',0,0,0,.9,.5,2.6,'z',16);eye(0,0,1.4,.34);k.cyl('steel',0,1.1,-.2,.2,1.1,.5,'y',18);for(const s of[1,-1]){k.box('dark',s*2,0,-.2,2.4,.08,1.2,[.3,.45,.95]);}thr(0,0,-1.6,.55)}
+ if(role==='diag'){k.sph('hull',0,0,0,1);eye(0,0,1,.36);k.add('steel',new T.TorusGeometry(1.7,.16,8,32));for(let i=0;i<8;i++)k.box('lamp',Math.cos(i*PI/4)*1.7,Math.sin(i*PI/4)*1.7,.16,.22,.22,.1,[.2,.9,1]);thr(0,0,-1.2,.4)}
+ if(role==='repair'){k.box('hull',0,0,0,1.9,1.6,2.2);k.box('stripe',0,.1,0,1.94,.4,2.24);eye(-.45,.3,1.2,.22);eye(.45,.3,1.2,.22);for(const s of[1,-1]){k.box('steel',s*1.2,-.4,1,.28,.28,2);thr(s*.6,0,-1.4,.38)}k.cyl('dark',0,1,-.2,.5,.5,1.6,'x',12)}
+ const g={};for(const m in k.m)g[m]=geoFrom(k.m[m],V());return BG[role]=g}
+const botMats={...shared,stripe:std({color:'#1f9db0',roughness:.5})};
+const bots=[],byRole={};
+function bot(role,home,spd){const g=new T.Group(),q=botGeo(role);for(const m in q)g.add(new T.Mesh(q[m],botMats[m]));scene.add(g);const l=byRole[role]||(byRole[role]=[]);const b={role,n:l.length+1,g,p:home.clone(),v:V(),to:home.clone(),look:null,home:home.clone(),spd,say:'',ph:Math.random()*9,q:new T.Quaternion()};g.position.copy(home);l.push(b);bots.push(b);return b}
+for(let i=0;i<2;i++)bot('scout',STN.clone().add(V(-4+i*8,26,8)),30);
+for(let i=0;i<8;i++)bot('miner',STN.clone().add(V(-44-(i%2)*5,-8+Math.floor(i/2)*5,-8)),20);
+for(let i=0;i<4;i++)bot('hauler',STN.clone().add(V(-46,-12+i*7,8)),26);
+for(let i=0;i<4;i++)bot('tug',V(-60+i*26,30,-56),17);
+for(let i=0;i<2;i++)bot('mount',V(-40+i*50,-10,52),16);
+for(let i=0;i<4;i++)bot('welder',V(-76+i*36,-13,49),16);
+for(let i=0;i<2;i++)bot('diag',V(-10+i*44,-9,54),18);
+bot('repair',V(75,-10,50),18);
+const M4=new T.Matrix4(),Q1=new T.Quaternion(),UP=V(0,1,0),O=V();
+function moveBot(b,dt){const d=V().subVectors(b.to,b.p),l=d.length();const sp=Math.min(b.spd,l*1.4);if(l>.001)d.multiplyScalar(sp/l);b.v.lerp(d,1-Math.exp(-dt*3));b.p.addScaledVector(b.v,dt);b.near=l<2.2;
+ b.g.position.copy(b.p);b.ph+=dt;b.g.position.y+=Math.sin(b.ph*1.1)*.14;const f=b.look?V().subVectors(b.look,b.p):b.v.length()>.8?b.v.clone():null;if(f&&f.lengthSq()>.01){M4.lookAt(f,O,UP);Q1.setFromRotationMatrix(M4);b.g.quaternion.slerp(Q1,1-Math.exp(-dt*3))}}
+const idle=b=>{b.to.copy(b.home);b.look=b.role==='tug'||b.role==='mount'||b.role==='welder'||b.role==='diag'||b.role==='repair'||b.role==='scout'?V(b.home.x*.6+10,0,0):null;b.say=IDLE[b.role]};bots.forEach(idle);
+// тросы буксировщиков
+const cab=new T.LineSegments(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(new Float32Array(8*6),3)),new T.LineBasicMaterial({color:'#c9a14a'}));cab.frustumCulled=false;scene.add(cab);
+// искры
+const SPN=500,spk=new T.Points(new T.BufferGeometry(),new T.PointsMaterial({size:.5,vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,map:gDot}));spk.frustumCulled=false;scene.add(spk);
+const sp={p:new Float32Array(SPN*3),c:new Float32Array(SPN*3),v:new Float32Array(SPN*3),l:new Float32Array(SPN),k:new Float32Array(SPN*3),i:0};spk.geometry.setAttribute('position',new T.BufferAttribute(sp.p,3));spk.geometry.setAttribute('color',new T.BufferAttribute(sp.c,3));
+function spark(p,n,c,v=5,life=.9){for(let j=0;j<n;j++){const i=sp.i=(sp.i+1)%SPN,o=i*3;sp.p[o]=p.x;sp.p[o+1]=p.y;sp.p[o+2]=p.z;for(let q=0;q<3;q++){sp.v[o+q]=(Math.random()-.5)*2*v;sp.k[o+q]=c[q]}sp.l[i]=life*(.4+Math.random()*.6)}}
+function sparks(dt){for(let i=0;i<SPN;i++){const o=i*3;sp.l[i]-=dt;const a=Math.max(0,sp.l[i]);for(let q=0;q<3;q++){sp.p[o+q]+=sp.v[o+q]*dt;sp.c[o+q]=sp.k[o+q]*Math.min(1,a*2)}}spk.geometry.attributes.position.needsUpdate=spk.geometry.attributes.color.needsUpdate=true}
+const flash=[0,1,2,3].map(()=>{const s=spr(gDot,'#9fd0ff',5,6);s.visible=false;scene.add(s);return s}),wl=[0,1].map(()=>{const l=new T.PointLight('#8fc4ff',0,40,1.6);scene.add(l);return l});
+const scanP=[0,1].map(()=>{const m=new T.Mesh(new T.PlaneGeometry(1,1),holo('#35e6ff',.9));m.visible=false;scene.add(m);return m});
+
+/* ===== 6. Состояние игры ===== */
+const KEY='astrodock7000';
+const S={v:1,cls:0,stripe:'#cf4a1c',n:1,start:null,done:[],placed:[],log:[],stock:{Fe:420,Ni:120,Ti:0,Cu:60,Si:0,W:0,Ice:0,Pt:0},ast:AST.map((a,i)=>({s:i?0:1,w:i?0:3})),fleet:[],creator:'',auto:false,vol:.7,sky:.6,last:Date.now(),tip:0,diag:0};
+let D,dk,parts,holoHull,jobs=[null,null],speed=1,mode='build',launch=null,fleetObjs=[];
+const stageOf=()=>{for(let s=0;s<13;s++)if(parts.some(p=>p.st===s&&!p.placed))return s;return 13};
+const builtAll=()=>parts.every(p=>p.done);
+function partGeo(p){if(p.g)return;p.g=kitGroup(p.K,dk.m,p.c);p.g.position.copy(p.c);p.g.visible=false;scene.add(p.g);p.hm=[];}
+function slotMesh(p){if(p.slot)return p.slot;const g=new T.Group();for(const m in p.K.m){if(m==='win'||m==='lamp')continue;const o=new T.Mesh(geoFrom(p.K.m[m],p.c),hSlot);o.userData.f=1;g.add(o)}
+ let all=[];for(const m in p.K.m)if(m!=='win'&&m!=='lamp'&&m!=='copper')all=all.concat(p.K.m[m].p);const e=new T.BufferGeometry();if(all.length){for(let i=0;i<all.length;i+=3){all[i]-=p.c.x;all[i+1]-=p.c.y;all[i+2]-=p.c.z}e.setAttribute('position',new T.Float32BufferAttribute(all,3));const ed=new T.EdgesGeometry(e,32);p.edge=ed.attributes.position;const l=new T.LineSegments(ed,eSlot);g.add(l)}g.position.copy(p.c);scene.add(g);return p.slot=g}
+function slotStyle(p,k){const q={slot:[hSlot,eSlot],hi:[hHi,eHi],warn:[hWarn,eWarn],q:[hQ,eSlot]}[k];p.slot.children.forEach(o=>o.material=o.userData.f?q[0]:q[1])}
+function dropSlot(p){if(p.slot){scene.remove(p.slot);p.slot.children.forEach(o=>o.geometry.dispose());p.slot=null}}
+function setupShip(){D=des(S.cls);parts=D.parts;const m=shipMats({stripe:S.stripe});dk={m,D,dock:1,d:S,x:shipExtras(D,m),drive:'#5fb4ff'};dress(dk);scene.add(dk.x.g);
+ const K=new Kit(rng(1));D.slab(K,'hull',.005,.995,0,PI*2-.0001,0,.2,70,40,1);holoHull=new T.Mesh(geoFrom(K.m.hull,V()),hHull);scene.add(holoHull);
+ const dn=new Set(S.done),pl=new Set(S.placed);for(const p of parts){p.g=null;p.slot=null;p.done=dn.has(p.id);p.placed=p.done||pl.has(p.id);p.job=0;partGeo(p);p.g.visible=p.done}
+ power(dk,{wave:-1e6});$('dock').textContent='DOCK '+String(S.n).padStart(2,'0');refreshSlots()}
+function clearShip(){for(const p of parts){scene.remove(p.g);p.g.children.forEach(o=>o.geometry.dispose());dropSlot(p);p.g=null}scene.remove(dk.x.g,holoHull)}
+let hintT=0;
+function refreshSlots(){const s=stageOf();for(const p of parts){const show=mode==='build'&&!p.done&&(p.placed?!p.g.visible||p.g.position.distanceTo(p.c)>.01:p.st===s&&(p.dep==null||parts[p.dep].placed));if(show){slotMesh(p);slotStyle(p,p.placed?'q':'slot')}else dropSlot(p)}}
+const now=()=>new Date().toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const log=t=>{S.log.push([now(),t]);if(S.log.length>80)S.log.splice(1,1)};
+function place(p){p.placed=true;S.placed.push(p.id);if(!S.start){S.start=now();log('Начато строительство')}refreshSlots();uiDirty=1;snd.tick()}
+let uiDirty=1;
+
+/* Работа двух бригад: доставка, разворот, подгонка, фиксация, сварка, проверка */
+const TEAM=[0,1].map(i=>({tug:byRole.tug.slice(i*2,i*2+2),mount:byRole.mount[i],weld:byRole.welder.slice(i*2,i*2+2),diag:byRole.diag[i],all:null}));TEAM.forEach(t=>t.all=[...t.tug,t.mount,...t.weld,t.diag]);
+const canPay=c=>Object.keys(c).every(k=>S.stock[k]>=c[k]);
+const PH={wait:'ждёт материал',fab:'изготовление',haul:'доставка',unfold:'разворачивание',fit:'позиционирование',clamp:'фиксация',weld:'сварка',diag:'проверка',repair:'ремонт шва'};
+const edgeP=(p,u)=>{const e=p.edge,n=e?e.count:0;if(!n)return p.c.clone();const i=Math.floor(h3(u,p.id,3)*n);return V(e.getX(i),e.getY(i),e.getZ(i)).add(p.c)};
+function jobStep(i,dt){let j=jobs[i];const t=TEAM[i];
+ if(!j){const p=parts.find(p=>p.placed&&!p.done&&!p.job);if(!p)return;if(p.dep!=null&&!parts[p.dep].done)return;p.job=1;slotMesh(p);j=jobs[i]={p,ph:'wait',t:0};uiDirty=1}
+ const p=j.p,n=p.name,go=ph=>{j.ph=ph;j.t=0;uiDirty=1};j.t+=dt;
+ const up=Math.min(9,4+p.ext.y*.3),sx=Math.min(p.ext.x*.36,20);
+ const carry=c=>{t.tug.forEach((b,q)=>{const s=q?1:-1;b.to.set(c.x+s*sx,c.y+p.ext.y*.42*j.sc+up,c.z);b.look=V(b.to.x+4,b.to.y-.6,b.to.z+10)})};
+ switch(j.ph){
+ case'wait':if(canPay(p.cost)){for(const k in p.cost)S.stock[k]-=p.cost[k];j.sc=.55;go('fab')}break;
+ case'fab':{t.tug.forEach((b,q)=>{b.to.copy(FAB).add(V(q?8:-8,9,0));b.look=FAB;b.say='Идёт к цеху: '+n});if(j.t>4){p.g.visible=true;slotStyle(p,'q');const a=ss(4,7,j.t);p.g.scale.setScalar(.55*Math.max(.05,a));p.g.position.copy(FAB).add(V(0,0,(a-1)*9))}if(j.t>7&&t.tug.every(b=>b.p.distanceTo(b.to)<6)){const e=p.c.clone().addScaledVector(p.out,24+p.ext.length()*.16);const back=p.out.z<-.2;j.cv=new T.CatmullRomCurve3([FAB.clone(),FAB.clone().add(V(0,6,18)),V(lerp(FAB.x,e.x,.55),back?30:54,back?-62:lerp(-50,e.z,.45)),...(back?[]:[V(e.x,Math.max(e.y,26)+10,e.z+6)]),e]);j.len=j.cv.getLength();j.u=0;j.sg=e;snd.radio();go('haul')}break}
+ case'haul':{j.vel=lerp(j.vel||0,12*clamp((1-j.u)*6+.12),1-Math.exp(-dt*1.2));j.u=Math.min(1,j.u+j.vel*dt/j.len);const c=j.cv.getPointAt(j.u);p.g.position.copy(c);p.g.rotation.set(.12*Math.sin(j.t*.5),.25*(1-j.u),0);carry(c);t.tug.forEach(b=>b.say='Ведёт: '+n);t.mount.to.copy(j.sg).add(V(-sx-5,0,0)).addScaledVector(p.out,4);t.mount.look=p.c;t.mount.say='Встречает: '+n;if(j.u>=.999)go('unfold');break}
+ case'unfold':{const a=ss(0,4,j.t);j.sc=lerp(.55,1,a);p.g.scale.setScalar(j.sc);p.g.rotation.x*=1-a;p.g.rotation.y*=1-a;carry(j.sg);t.mount.say='Разворачивает: '+n;if(j.t>4.5){p.g.rotation.set(0,0,0);p.g.scale.setScalar(1);go('fit')}break}
+ case'fit':{const a=ss(0,7,j.t),c=j.sg.clone().lerp(p.c,a);p.g.position.copy(c);carry(c);t.mount.to.copy(c).add(V(-sx-4,1,0)).addScaledVector(p.out,5);t.mount.look=c;t.mount.say='Подводит на место: '+n;t.weld.forEach((b,q)=>{b.to.copy(edgeP(p,q)).addScaledVector(p.out,9);b.look=p.c;b.say='Занимает позицию'});if(j.t>7){p.g.position.copy(p.c);dropSlot(p);go('clamp')}break}
+ case'clamp':{const k=Math.floor(j.t/.7);if(k!==j.k){j.k=k;const e=p.edge?edgeP(p,k+9):p.c;spark(e,8,[1,.8,.4],3,.5);snd.clamp(e)}t.mount.say='Фиксирует замки: '+n;if(j.t>2.8){t.tug.forEach(idle);idle(t.mount);go('weld')}break}
+ case'weld':{let ok=0;t.weld.forEach((b,q)=>{const s=Math.floor(j.t/2.2),e=edgeP(p,s*2+q);b.to.copy(e).addScaledVector(p.out,2.6);b.look=e;b.say='Варит шов: '+n;const f=flash[i*2+q];if(b.p.distanceTo(b.to)<4){ok++;f.visible=Math.random()<.85;f.position.copy(e);f.scale.setScalar(3+Math.random()*5);if(Math.random()<dt*22)spark(e,3,[.7,.85,1],6,.9);if(!q){wl[i].position.copy(e).addScaledVector(p.out,1.5);wl[i].intensity=250*(.5+Math.random())}snd.weld(e)}else f.visible=false});if(!ok&&j.t<16)j.t-=dt*.5;if(j.t>12){flash[i*2].visible=flash[i*2+1].visible=false;wl[i].intensity=0;t.weld.forEach(idle);go('diag')}break}
+ case'diag':{const b=t.diag,a=clamp((j.t-2)/4),x=p.c.x+p.ext.x*(a-.5);b.to.set(x,p.c.y,p.c.z).addScaledVector(p.out,7+p.ext.z*.15);b.look=V(x,p.c.y,p.c.z);b.say='Проверяет: '+n;const m=scanP[i];m.visible=a>0&&a<1;m.position.set(x,p.c.y,p.c.z);m.rotation.y=PI/2;m.scale.set(p.ext.z+2,p.ext.y+2,1);if(a>=1){m.visible=false;idle(b);if(!j.fx&&h3(p.id,S.n,7)<.07){j.fx=1;say('Диагност нашёл микротрещину. Ремонтник уже в пути.');go('repair')}else{done(i)}}break}
+ case'repair':{const b=byRole.repair[0],e=edgeP(p,77);b.to.copy(e).addScaledVector(p.out,2.5);b.look=e;b.say='Заделывает трещину: '+n;if(b.p.distanceTo(b.to)<4){j.r=(j.r||0)+dt;if(Math.random()<dt*12)spark(e,3,[.3,1,.8],3,.7)}if(j.r>4){idle(b);go('diag')}break}}}
+function done(i){const p=jobs[i].p;p.done=true;p.job=0;jobs[i]=null;p.g.visible=true;S.placed=S.placed.filter(x=>x!==p.id);S.done.push(p.id);snd.ok();uiDirty=1;dropSlot(p);
+ if(parts.filter(q=>q.st===p.st).every(q=>q.done)){log('Завершён этап: '+ST[p.st][0]);say('Этап завершён: '+ST[p.st][0]+'.');snd.chord()}refreshSlots();save()}
+
+/* Добыча */
+const miners=byRole.miner,haulers=byRole.hauler;
+function assign(){let free=miners.filter(b=>b.a!=null&&AST[b.a].have>AST[b.a].want);AST.forEach(a=>a.have=0);miners.forEach(b=>{if(b.a!=null){if(AST[b.a].have<AST[b.a].want)AST[b.a].have++;else{b.a=null;b.ms=null}}});for(const a of AST)while(a.have<a.want){const b=miners.find(b=>b.a==null);if(!b){a.want=a.have;break}b.a=a.i;b.ms=null;a.have++}S.ast=AST.map(a=>({s:a.scanned?1:0,w:a.want}));uiDirty=1}
+const freeM=()=>8-AST.reduce((s,a)=>s+a.want,0);
+function scan(a){if(a.scanned||a.scout)return;const b=byRole.scout.find(b=>!b.a);if(!b){say('Оба разведчика в рейсе. Дождитесь одного из них.');return}b.a=a;a.scout=b;a.scan=0;say('Разведчик вылетел к астероиду «'+a.name+'».');snd.radio();uiDirty=1}
+function mining(dt){for(const a of AST){a.m.rotateOnAxis(a.spin,a.w*dt);a.base.visible=a.want>0}
+ for(const b of byRole.scout){const a=b.a;if(!a)continue;const an=a.scan*PI*4;b.to.copy(a.m.position).add(V(Math.cos(an)*a.r*1.9,a.r*(.9-a.scan*1.6),Math.sin(an)*a.r*1.9));b.look=a.m.position;b.say='Сканирует астероид «'+a.name+'»';if(b.p.distanceTo(a.m.position)<a.r*3.2){a.scan=Math.min(1,a.scan+dt/9);if(Math.random()<dt*14)spark(a.m.position.clone().addScaledVector(V(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize(),a.r*1.25),2,[.2,.9,1],1,1)}if(a.scan>=1){a.scanned=true;a.scout=null;b.a=null;idle(b);snd.ok();say('«'+a.name+'»: '+RES[a.main][0].toLowerCase()+' и '+RES[a.sec][0].toLowerCase()+'. Можно отправлять шахтёров.');assign()}}
+ miners.forEach((b,i)=>{if(b.a==null){idle(b);return}const a=AST[b.a],k=(i%4)+1;const full=S.stock[a.main]>=CAP&&S.stock[a.sec]>=CAP;b.look=spotW(a,k);b.to.copy(spotW(a,k,full?9:3));if(full){b.say='Склад полон, отдыхает';return}b.say='Бурит «'+a.name+'»: '+RES[a.main][0].toLowerCase();if(b.p.distanceTo(b.to)<3){b.ms=(b.ms||0)+dt;if(Math.random()<dt*10)spark(b.look,2,Math.random()<.5?[1,.6,.25]:[.5,.45,.4],3.5,1.3);if(b.ms>8){b.ms=0;const r=Math.random()<.72?a.main:a.sec;a.pile[r]=(a.pile[r]||0)+10}}});
+ haulers.forEach(b=>{if(!b.hs){let best=null,m=25;for(const a of AST){const s=Object.values(a.pile).reduce((x,y)=>x+y,0)-(haulers.filter(h=>h.ha===a).length*60);if(s>m){m=s;best=a}}if(best){b.ha=best;b.hs=1;b.ht=0}else{idle(b);return}}
+  const a=b.ha;if(b.hs===1){b.to.copy(a.m.position).add(V(a.r*.2,a.r*1.5,a.r*1.1));b.look=null;b.say='Летит за грузом к «'+a.name+'»';if(b.p.distanceTo(b.to)<5){b.ht+=dt;b.say='Загружает контейнеры';if(b.ht>4){b.cargo={};let c=60;for(const r in a.pile){const q=Math.min(c,a.pile[r]);b.cargo[r]=q;a.pile[r]-=q;c-=q}b.hs=2;b.ht=0}}}
+  else{b.to.copy(INTAKE);b.look=null;b.say='Везёт руду на станцию: '+Object.keys(b.cargo).filter(r=>b.cargo[r]).map(r=>RES[r][0].toLowerCase()+' '+b.cargo[r]).join(', ');if(b.p.distanceTo(INTAKE)<7){b.ht+=dt;if(b.ht>3){for(const r in b.cargo)S.stock[r]=Math.min(CAP,S.stock[r]+b.cargo[r]);b.hs=0;b.ha=null}}}})}
+
+/* Автоверфь: сама расставляет детали и направляет шахтёров */
+let autoT=0;function autoYard(dt){autoT-=dt;if(autoT>0||!S.auto||mode!=='build')return;autoT=3;if(parts.filter(p=>p.placed&&!p.done).length<3){const st=stageOf();if(st<13){const p=parts.find(p=>p.st===st&&!p.placed&&(p.dep==null||parts[p.dep].placed));if(p&&p!==(pend&&pend.p))place(p)}else if(builtAll()&&!S.diag&&!diagRun)startDiag()}
+ const need={};parts.forEach(p=>{if(!p.done&&p.st<=stageOf()+2)for(const r in p.cost)need[r]=(need[r]||0)+p.cost[r]});let list=AST.map(a=>({a,d:Math.max(0,(need[a.main]||0)-S.stock[a.main])})).filter(x=>x.d>0).sort((x,y)=>(S.stock[x.a.main]-S.stock[y.a.main])||y.d-x.d);
+ list.slice(0,3).forEach(x=>{if(!x.a.scanned)scan(x.a)});list=list.filter(x=>x.a.scanned).slice(0,4);if(list.length){AST.forEach(a=>a.want=0);for(let i=0;i<8;i++)list[i%list.length].a.want++;assign()}}
+let diagRun=null;function startDiag(){diagRun={t:0};say('Диагностика корабля. Проверка всех систем.');uiDirty=1}
+const SYS=['Силовой каркас','Реакторы','Магистрали','Двигатели','Жизнеобеспечение','Командный центр','Герметичность корпуса','Освещение'];
+function diagStep(dt){const d=diagRun;d.t+=dt;const a=d.t/26,x=lerp(D.X(0)-14,D.X(1)+4,a);byRole.diag.forEach((b,q)=>{b.to.set(x,10,q?-34:34);b.look=V(x,0,0);b.say='Полная диагностика корабля'});const m=scanP[0];m.visible=a>0&&a<1;m.position.set(x,2,0);m.rotation.y=PI/2;m.scale.set(60,50,1);const k=Math.floor(a*8);if(k!==d.k&&k<8&&k>=0){d.k=k;say(SYS[k]+': норма.');snd.tick()}if(a>=1){m.visible=false;byRole.diag.forEach(idle);diagRun=null;S.diag=1;log('Диагностика пройдена');say('Все системы в норме. Корабль готов к первому запуску.');snd.chord();uiDirty=1;save()}}
+/* ===== 7. Звук: эмбиент, гул станции, радио, замки ===== */
+const snd=(()=>{let A,out,rev,hum;const on=()=>A&&S.vol>0;
+ const env=(g,t,a,d,v)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)};
+ const noise=(l)=>{const b=A.createBuffer(1,A.sampleRate*l,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b};
+ const tone=(f,v,a,d,type='sine',dest,dly=0)=>{const o=A.createOscillator(),g=A.createGain(),t=A.currentTime+dly;o.type=type;o.frequency.value=f;env(g,t,a,d,v);o.connect(g);g.connect(dest||rev);o.start(t);o.stop(t+a+d+.1);return o};
+ const near=p=>p?clamp(1.3-cam.position.distanceTo(p)/150,.05,1):1;
+ const CH=[[110,164.8,220,277.2,329.6],[98,146.8,220,246.9,329.6],[87.3,130.8,220,261.6,349.2],[73.4,146.8,220,293.7,370],[82.4,164.8,207.7,246.9,329.6]];let ci=0,nb;
+ function pad(){if(!A)return;if(on()&&!document.hidden){const c=CH[ci++%CH.length];c.forEach((f,i)=>{for(const d of[-.35,.35]){const o=A.createOscillator(),g=A.createGain(),l=A.createBiquadFilter(),t=A.currentTime+i*.6;o.type=i<2?'triangle':'sine';o.frequency.value=f+d;l.type='lowpass';l.frequency.value=700;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.03/(1+i*.25),t+6);g.gain.linearRampToValueAtTime(0,t+17);o.connect(l);l.connect(g);g.connect(rev);o.start(t);o.stop(t+17.2)}});if(Math.random()<.7)for(let k=0;k<3;k++)tone(c[2+Math.floor(Math.random()*3)]*2,.016,.4,5,'sine',rev,4+k*2.4+Math.random())}setTimeout(pad,13000)}
+ return{start(){if(A){A.resume();return}try{A=new(window.AudioContext||webkitAudioContext)()}catch(e){return}out=A.createGain();out.gain.value=S.vol;out.connect(A.destination);const cv=A.createConvolver(),b=A.createBuffer(2,A.sampleRate*4,A.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.6)}cv.buffer=b;rev=A.createGain();const w=A.createGain();w.gain.value=.5;rev.connect(out);rev.connect(cv);cv.connect(w);w.connect(out);nb=noise(2);
+   const n=A.createBufferSource();n.buffer=nb;n.loop=true;const l=A.createBiquadFilter();l.type='lowpass';l.frequency.value=95;hum=A.createGain();hum.gain.value=.16;n.connect(l);l.connect(hum);hum.connect(out);n.start();const o=A.createOscillator(),og=A.createGain();o.frequency.value=43;og.gain.value=.05;o.connect(og);og.connect(out);o.start();pad()},
+  vol(v){S.vol=v;if(out)out.gain.setTargetAtTime(v,A.currentTime,.2)},
+  tick(){if(on()){tone(880,.03,.005,.16);tone(1320,.018,.005,.22,'sine',rev,.05)}},
+  clamp(p){if(!on())return;const v=near(p);tone(96,.24*v,.004,.25,'triangle');tone(1900,.022*v,.002,.07,'square');tone(61,.22*v,.01,.4,'sine',rev,.06)},
+  weld(p){if(!on()||Math.random()>.09)return;const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain(),t=A.currentTime;s.buffer=nb;f.type='bandpass';f.frequency.value=robo?1500+Math.random()*1800:700;f.Q.value=1.4;env(g,t,.01,.16,.07*near(p)*(robo?1.3:.6));s.connect(f);f.connect(g);g.connect(out);s.start(t,Math.random());s.stop(t+.25)},
+  radio(){if(!on())return;let t=0;const n=4+Math.floor(Math.random()*5),b=A.createBiquadFilter();b.type='bandpass';b.frequency.value=1500;b.Q.value=2;b.connect(rev);for(let i=0;i<n;i++){tone(700+Math.random()*900,.03,.004,.05+Math.random()*.05,'square',b,t);t+=.07+Math.random()*.09}},
+  ok(){if(on()){tone(523,.04,.01,.5);tone(784,.035,.01,.8,'sine',rev,.11)}},
+  chord(){if(on())[261.6,329.6,392,523.2].forEach((f,i)=>tone(f,.045,.3,4,'triangle',rev,i*.16))},
+  engine(v){if(hum)hum.gain.setTargetAtTime(.16+v*.9,A.currentTime,1)}}})();
+
+/* ===== 8. Камера и ввод ===== */
+const C={t:V(-6,-12,0),yaw:-.9,pit:.24,d:255,gt:V(-6,-12,0),gy:-.9,gp:.24,gd:255};let robo=null,film=null,idleT=0;
+const fly=(t,d,y,p)=>{C.gt.copy(t);if(d)C.gd=d;if(y!=null){C.gy=C.yaw+Math.atan2(Math.sin(y-C.yaw),Math.cos(y-C.yaw))}if(p!=null)C.gp=p};
+const home=()=>fly(V(-6,-12,0),cam.aspect<1?400:255,-.9,.24);
+function camStep(dt){const q=1-Math.exp(-dt*5);C.t.lerp(C.gt,q);C.yaw=lerp(C.yaw,C.gy,q);C.pit=lerp(C.pit,C.gp,q);C.d=lerp(C.d,C.gd,q);
+ if(film){film.a+=dt;const k=Math.floor(film.a/16),u=film.a%16/16;const j=jobs.find(j=>j);const sh=[()=>[V(4,0,0),210,-.9+u*.3,.28],()=>[V(-95,0,0),85,-2+u*.5,.12+u*.1],()=>[j?j.p.c:V(20,10,0),48,-.5+u*.5,.35],()=>[STN,80,.1+u*.5,.25],()=>[V(50,10,0),110,.6+u*.35,.1],()=>{const a=AST.find(a=>a.want)||AST[0];return[a.m.position,a.r*3.4,.2+u*.5,.3]}][k%6]();const e=ss(0,.09,u)*(1-ss(.91,1,u));$('c').style.opacity=reduced?1:.05+.95*e;const[t,d,y,p]=sh;cam.position.set(t.x+Math.sin(y)*Math.cos(p)*d,t.y+Math.sin(p)*d,t.z+Math.cos(y)*Math.cos(p)*d);cam.lookAt(t);return}
+ if(robo){const b=robo,f=V(0,0,1).applyQuaternion(b.g.quaternion),e={hauler:[1.9,5],tug:[1.6,1.6],miner:[1.5,-.4],welder:[1.1,.9],mount:[2.3,.7]}[b.role]||[1.1,1.3];const p=b.g.position.clone().addScaledVector(f,e[1]).add(V(0,e[0],0).applyQuaternion(b.g.quaternion));robo.cp=robo.cp&&robo.cp.distanceTo(p)<30?robo.cp.lerp(p,1-Math.exp(-dt*12)):p;cam.position.copy(robo.cp);cam.up.set(0,1,0);M4.lookAt(O,f.clone().add(V(0,-.07,0)),UP);Q1.setFromRotationMatrix(M4);cam.quaternion.slerp(Q1,1-Math.exp(-dt*5));return}
+ cam.position.set(C.t.x+Math.sin(C.yaw)*Math.cos(C.pit)*C.d,C.t.y+Math.sin(C.pit)*C.d,C.t.z+Math.cos(C.yaw)*Math.cos(C.pit)*C.d);cam.lookAt(C.t)}
+const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const pts=new Map();let moved=0,pinch=0;
+const free=()=>!launch&&!film;
+canvas.addEventListener('pointerdown',e=>{canvas.focus({preventScroll:true});if(film)setFilm(0);pts.set(e.pointerId,{x:e.clientX,y:e.clientY,b:e.button||(e.shiftKey?2:0)});if(pts.size===1)moved=0;else moved=99;try{canvas.setPointerCapture(e.pointerId)}catch(_){ }pinch=0});
+canvas.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p||!free()||robo)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);if(moved<5)return;
+ const pan=(x,y)=>{const r=V(1,0,0).applyQuaternion(cam.quaternion),u=V(0,1,0).applyQuaternion(cam.quaternion),k=C.d*.0011;C.gt.addScaledVector(r,-x*k).addScaledVector(u,y*k);if(C.gt.length()>700)C.gt.setLength(700)};
+ if(pts.size===1){if(p.b===2||p.b===1)pan(dx,dy);else{C.gy-=dx*.0052;C.gp=clamp(C.gp+dy*.0045,-1.35,1.45)}}
+ else if(pts.size===2){const[a,b]=[...pts.values()],l=Math.hypot(a.x-b.x,a.y-b.y);if(pinch)C.gd=clamp(C.gd*pinch/l,9,620);pinch=l;pan(dx*.5,dy*.5)}});
+const upP=e=>{const had=pts.delete(e.pointerId);pinch=0;if(had&&e.type==='pointerup'&&moved<6&&!pts.size)tap(e.clientX,e.clientY)};
+canvas.addEventListener('pointerup',upP);canvas.addEventListener('pointercancel',upP);canvas.addEventListener('contextmenu',e=>e.preventDefault());
+canvas.addEventListener('wheel',e=>{e.preventDefault();if(free()&&!robo)C.gd=clamp(C.gd*Math.exp(clamp(e.deltaY,-120,120)*.0014),9,620)},{passive:false});
+const PV=V();const proj=v=>{PV.copy(v).project(cam);return{x:(PV.x+1)/2*innerWidth,y:(1-PV.y)/2*innerHeight,ok:PV.z<1&&PV.z>-1}};
+const ray=new T.Raycaster();const rayAt=(x,y)=>{ray.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),cam);return ray};
+function tap(x,y){if(!started||launch||robo)return;
+ if(sel){const r=snap(x,y);if(r&&r.ok){tryPlace(r.p);return}}
+ let best=null,m=24;for(const b of bots){const q=proj(b.g.position),l=Math.hypot(q.x-x,q.y-y);if(q.ok&&l<m){m=l;best=b}}if(best){setRobo(best);return}
+ const h=rayAt(x,y).intersectObjects([...AST.map(a=>a.m),...fleetObjs.map(f=>f.g)],true)[0];if(h){const a=AST.find(a=>a.m===h.object);if(a){openAst(a);return}const f=fleetObjs.find(f=>{let o=h.object;while(o){if(o===f.g)return true;o=o.parent}});if(f){viewShip(f);return}}
+ if(sel){sel=null;uiDirty=1}}
+
+/* ===== 9. Пазл: карточки, поворот, установка ===== */
+let cards=[],sel=null,drag=null,pend=null,ghost=null,rots={};
+function offers(){const s=stageOf(),m=new Map();if(s>12||mode!=='build')return[];for(const p of parts)if(p.st===s&&!p.placed&&(p.dep==null||parts[p.dep].placed)){if(!m.has(p.key))m.set(p.key,[]);m.get(p.key).push(p)}
+ return[...m.entries()].sort((a,b)=>h3(s,a[1][0].id,S.cls)-h3(s,b[1][0].id,S.cls)).slice(0,4).map(([k,l])=>{const id=l[0].id;if(!(id in rots))rots[id]=l[0].ax&&Math.random()<.6?1+Math.floor(Math.random()*3):0;return{k,l,p:l[0]}})}
+const rotQ=(p,r)=>p.ax?Q1.setFromAxisAngle(p.ax,r*PI/2):Q1.identity();
+function setGhost(p){if(ghost){scene.remove(ghost.g);ghost=null}if(!p)return;const g=new T.Group();p.g.children.forEach(o=>g.add(new T.Mesh(o.geometry,o.material)));g.q=new T.Quaternion();scene.add(g);ghost={g,p}}
+function snap(x,y){const c=cards.find(c=>c.k===sel);if(!c)return null;let b=null,m=Math.max(95,innerWidth*.07),o=null,mo=70;const s=stageOf();for(const p of parts){if(p.st!==s||p.placed||!p.slot)continue;const q=proj(p.c),l=Math.hypot(q.x-x,q.y-y);if(!q.ok)continue;if(p.key===sel){if(l<m){m=l;b=p}}else if(l<mo){mo=l;o=p}}return b?{p:b,ok:1}:o?{p:o,ok:0}:null}
+let hi=null;function light(p,k){if(hi&&hi!==p&&hi.slot)slotStyle(hi,hi.placed?'q':'slot');hi=p;if(p&&p.slot)slotStyle(p,k)}
+function startDrag(c,e){sel=c.k;const el=e.currentTarget;drag={c,x:e.clientX,y:e.clientY,on:false,id:e.pointerId};uiDirty=1;
+ const mv=e=>{if(!drag||e.pointerId!==drag.id)return;if(!drag.on&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>12){drag.on=true;cancelPend();setGhost(c.p);ghost.g.position.copy(C.t)}drag.x=e.clientX;drag.y=e.clientY};
+ const en=e=>{if(!drag||e.pointerId!==drag.id)return;removeEventListener('pointermove',mv);removeEventListener('pointerup',en);removeEventListener('pointercancel',en);const d=drag;drag=null;if(d.on){const r=e.type==='pointerup'&&snap(e.clientX,e.clientY);if(r&&r.ok)tryPlace(r.p);else{setGhost(null);light(null);if(r)say('Контур не совпадает. Сравните размер и форму детали с голограммой.')}}};
+ addEventListener('pointermove',mv);addEventListener('pointerup',en);addEventListener('pointercancel',en)}
+function tryPlace(p){const c=cards.find(c=>c.k===p.key);if(!c)return;const r=rots[c.p.id]||0;if(r){if(!ghost)setGhost(c.p);pend={p,c};light(p,'warn');say('Место верное, но деталь повёрнута. Поверните её до совпадения.');uiDirty=1}else finish(p,c)}
+function finish(p,c){delete rots[c.p.id];light(null);setGhost(null);pend=null;$('turn').hidden=true;place(p);if(!offers().some(o=>o.k===sel))sel=null;tipNext(2);save()}
+function cancelPend(){pend=null;$('turn').hidden=true;setGhost(null);light(null)}
+function rotate(){const c=pend?pend.c:cards.find(c=>c.k===sel);if(!c){say('Сначала выберите деталь.');return}if(!c.p.ax){say('Эту деталь поворачивать не нужно.');return}rots[c.p.id]=((rots[c.p.id]||0)+1)%4;snd.tick();uiDirty=1;if(pend&&!rots[c.p.id])setTimeout(()=>pend&&finish(pend.p,pend.c),320)}
+function hint(){const s=stageOf();let p=null;if(sel)p=parts.find(p=>p.st===s&&!p.placed&&p.key===sel&&p.slot);else{const o=offers()[0];if(o){sel=o.k;p=o.p;uiDirty=1}}if(!p)return;focusPart(p);light(p,'hi');hintT=4}
+function focusPart(p){fly(p.c,Math.max(46,p.ext.length()*2.6),p.out.z<-.3?PI+.5:-.45,p.out.y<-.5?-.35:p.out.y>.9?.6:.25)}
+function ghostStep(dt){hintT-=dt;if(hintT<=0&&hi&&!pend&&!drag)light(null);if(!ghost)return;const g=ghost.g,c=cards.find(c=>c.p===ghost.p)||{p:ghost.p},r=rots[c.p.id]||0;let to,w=null;
+ if(pend){w=pend.p;to=w.c;const q=proj(w.c),t=$('turn');t.hidden=false;t.style.left=clamp(q.x,110,innerWidth-110)+'px';t.style.top=clamp(q.y,90,innerHeight-260)+'px'}
+ else if(drag){const sn=snap(drag.x,drag.y);if(sn&&sn.ok){w=sn.p;to=w.c;light(w,r?'warn':'hi')}else{light(null);const f=cam.getWorldDirection(V()),n=new T.Plane().setFromNormalAndCoplanarPoint(f,C.t);to=rayAt(drag.x,drag.y).ray.intersectPlane(n,V())||C.t}}
+ else return;
+ const k=1-Math.exp(-dt*16);g.position.lerp(w&&!r?w.c.clone().addScaledVector(w.out,1.2):w?w.c.clone().addScaledVector(w.out,5):to,k);g.q.slerp(rotQ(c.p,r),k);g.quaternion.copy(g.q)}
+
+/* ===== 10. Интерфейс ===== */
+let msgT=0;function say(t){const m=$('msg');m.textContent=t;m.classList.add('v');msgT=6.5}
+const TIPS=['Выберите деталь внизу и перетащите её к такому же контуру на голограмме.','Роботы уже забрали заказ. Посмотрите на работу глазами любого из них: кнопка «Камера».','Руда добывается на астероидах. Откройте «Добыча», чтобы отправить туда разведчика.','Кнопка «Авто» доверит сборку верфи. Можно просто смотреть.'];
+function tipNext(n){if(S.tip<n){S.tip=n;setTimeout(()=>say(TIPS[n-1]),n===1?2500:1200);if(n===2){setTimeout(()=>tipNext(3),26000);setTimeout(()=>tipNext(4),60000)}}}
+$('time').innerHTML=[[0,'❚❚','Пауза'],[1,'×1','Обычное время'],[5,'×5','Ускорение в 5 раз'],[20,'×20','Ускорение в 20 раз']].map(([v,t,l])=>`<button data-s="${v}" aria-label="${l}" title="${l}">${t}</button>`).join('');
+const setSpeed=v=>{speed=v;document.querySelectorAll('#time button').forEach(b=>b.classList.toggle('on',+b.dataset.s===v))};$('time').onclick=e=>{const b=e.target.closest('button');if(b&&!launch)setSpeed(+b.dataset.s)};
+const SIDE=[['cam','Камера'],['mine','Добыча'],['fleet','Флот'],['auto','Авто'],['film','Кино'],['hide','Скрыть'],['menu','Меню']];
+$('side').innerHTML=SIDE.map(([k,t])=>`<button id="s_${k}">${t}</button>`).join('');
+let pan=null;const act={cam(){setRobo(bots.find(b=>jobs[0]&&(b===TEAM[0].mount))||byRole.miner.find(b=>b.a!=null)||bots[0])},mine(){openP('mine')},fleet(){openP('fleet')},menu(){openP('menu')},auto(){S.auto=!S.auto;autoT=0;say(S.auto?'Автоверфь включена. Роботы сами ставят детали и добывают руду.':'Автоверфь выключена. Детали снова расставляете вы.');uiDirty=1},film(){setFilm(1)},hide(){setClean(1)}};
+$('side').onclick=e=>{const b=e.target.closest('button');if(b)act[b.id.slice(2)]()};
+function setClean(v){document.body.classList.toggle('clean',!!v);$('show').hidden=!v;if(v)closeP()}
+function setFilm(v){film=v?{a:0}:null;document.body.classList.toggle('film',!!v);canvas.style.opacity=1;if(v){closeP();cancelPend()}}
+$('show').onclick=()=>setClean(0);
+function setRobo(b){robo=b;closeP();cancelPend();sel=null;$('camb').hidden=!b;$('tray').hidden=!!b;$('vis').hidden=!b;$('side').style.visibility=b?'hidden':'';$('res').hidden=!!b;if(b){b.cp=null;uiDirty=1;snd.radio()}else{cam.up.set(0,1,0);uiDirty=1}}
+const step=d=>setRobo(bots[(bots.indexOf(robo)+d+bots.length)%bots.length]);$('cprev').onclick=()=>step(-1);$('cnext').onclick=()=>step(1);$('cexit').onclick=()=>setRobo(null);
+$('brot').onclick=$('tgo').onclick=rotate;$('tno').onclick=cancelPend;$('bhint').onclick=hint;
+addEventListener('keydown',e=>{if(!started||/INPUT|TEXTAREA/.test(e.target.tagName)||$('dlg').open)return;const k=e.code;if(launch)return;
+ if(k==='KeyR')rotate();else if(k==='Space'){if(e.target.tagName==='BUTTON')return;e.preventDefault();setSpeed(speed?0:1)}else if(k==='KeyH')setClean(!document.body.classList.contains('clean'));else if(k==='KeyC')robo?setRobo(null):act.cam();else if(k==='Escape'){if(film)setFilm(0);else if(pend)cancelPend();else if(robo)setRobo(null);else if(document.body.classList.contains('clean'))setClean(0);else closeP()}
+ else if(robo&&k==='ArrowLeft')step(-1);else if(robo&&k==='ArrowRight')step(1);else if(k==='ArrowLeft')C.gy-=.15;else if(k==='ArrowRight')C.gy+=.15;else if(k==='ArrowUp')C.gp=clamp(C.gp+.1,-1.35,1.45);else if(k==='ArrowDown')C.gp=clamp(C.gp-.1,-1.35,1.45);else if(k==='Equal')C.gd=clamp(C.gd*.88,9,620);else if(k==='Minus')C.gd=clamp(C.gd*1.13,9,620);else if(/^Digit[1-4]$/.test(k))setSpeed([0,1,5,20][k[5]-1])});
+$('res').innerHTML=Object.keys(RES).map(k=>`<button id="r_${k}" title="Показать источник: ${RES[k][0].toLowerCase()}"><i style="background:${RES[k][1]}"></i><span>${RES[k][0]}</span><b>0</b></button>`).join('');
+$('res').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.id.slice(2);openAst(AST.find(a=>a.main===k))};
+$('tags').innerHTML=AST.map(a=>`<button class="tag" id="a_${a.i}" hidden></button>`).join('');$('tags').onclick=e=>{const b=e.target.closest('button');if(b)openAst(AST[+b.id.slice(2)])};
+function openAst(a){if(robo)setRobo(null);openP('mine');fly(a.m.position,a.r*4.6,Math.atan2(40-a.m.position.x,60-a.m.position.z)*.5,.22)}
+function openP(k){if(pan===k){if(k!=='mine'){closeP();return}}pan=k;drawP()}function closeP(){if(pan==='mine'&&C.gt.length()>150)home();pan=null;$('panel').hidden=true;$('tray').hidden=!!robo;uiDirty=1}
+/* пока палец на панели, её не перерисовываем, иначе нажатие потеряется */
+let pDown=false,lastH='';$('panel').addEventListener('pointerdown',()=>pDown=true);for(const k of['pointerup','pointercancel'])addEventListener(k,()=>setTimeout(()=>{if(pDown){pDown=false;uiDirty=1}},60));
+const X_='<button data-x="close" style="float:right">Закрыть</button>';
+function drawP(){const p=$('panel');p.hidden=!pan;$('tray').hidden=pan==='ship'||!!robo;if(!pan)return;let h='';
+ if(pan==='mine'){h=X_+`<h2>Добыча</h2><p>Свободно шахтёров: ${freeM()} из 8</p>`+AST.map(a=>`<div class="row"><div><b>${a.name}</b><small>${a.scanned?RES[a.main][0]+', '+RES[a.sec][0].toLowerCase():a.scout?'Сканирование '+Math.round(a.scan*100)+'%':'Состав неизвестен'}</small></div>${a.scanned?`<button data-m="${a.i}" aria-label="Убрать шахтёра: ${a.name}" ${a.want?'':'disabled'}>−</button><b>${a.want}</b><button data-p="${a.i}" aria-label="Добавить шахтёра: ${a.name}">+</button>`:a.scout?'':`<button data-sc="${a.i}">Сканировать</button>`}<button data-v="${a.i}" aria-label="Показать: ${a.name}">Вид</button></div>`).join('')}
+ if(pan==='fleet')h=X_+`<h2>Флот на орбите</h2>`+(S.fleet.length?S.fleet.map((f,i)=>`<div class="row"><div><b>${esc(f.name)}</b><small>${CLS[f.cls].n}, ${CLS[f.cls].km} км. Создатель: ${esc(f.creator||'не указан')}</small></div><button data-f="${i}">Осмотреть</button></div>`).join(''):'<p>Здесь появятся корабли, которые вы построите и запустите.</p>')+`<h2 style="margin-top:14px">Журнал текущей стройки</h2>`+(S.log.length?S.log.slice(-8).reverse().map(l=>`<div class="row"><div>${esc(l[1])}<small>${esc(l[0])}</small></div></div>`).join(''):'<p>Записей пока нет.</p>');
+ if(pan==='ship'){const f=curShip.d,sw=(k,l)=>`<div class="sw">${l.map(c=>`<button data-k="${k}" data-c="${c}" aria-label="Цвет ${c}" style="background:${c}" class="${f[k]===c?'on':''}"></button>`).join('')}</div>`;h=X_+`<h2>${esc(f.name)}</h2><p>${CLS[f.cls].n}, ${CLS[f.cls].km} км. Создатель: ${esc(f.creator||'не указан')}<br>Начат: ${esc(f.start)}<br>Запущен: ${esc(f.end)}</p>Полоса на корпусе${sw('stripe',COL.stripe)}Свет иллюминаторов${sw('win',COL.win)}Свечение двигателей${sw('drive',COL.drive)}<button data-x="rename">Переименовать</button><h2 style="margin-top:14px">История сборки</h2>`+f.log.map(l=>`<div class="row"><div>${esc(l[1])}<small>${esc(l[0])}</small></div></div>`).join('')}
+ if(pan==='menu')h=X_+`<h2>Меню</h2><label>Громкость<input type="range" id="vol" min="0" max="1" step=".05" value="${S.vol}" style="width:100%;min-height:44px;accent-color:#35d6e6"></label><p>Игра сохраняется сама в этом браузере. Чтобы перенести верфь на другое устройство, скопируйте код.</p><textarea id="code" aria-label="Код сохранения"></textarea><div class="sw" style="margin-top:8px"><button style="width:auto;padding:0 12px" data-x="copy">Скопировать код</button><button style="width:auto;padding:0 12px" data-x="load">Загрузить код</button></div><p>Мышь: вращение. Колесо: приближение. Правая кнопка: сдвиг. R: поворот детали, C: камера робота, H: интерфейс, пробел: пауза.</p><p>© 2027 Эмиль Маммадов</p>`;
+ if(h!==lastH){if(pDown)return;lastH=h;const st=p.scrollTop;p.innerHTML=h;p.scrollTop=st}if(pan==='menu')$('code').value=pack()}
+const COL={stripe:['#cf4a1c','#1d6fb8','#d9a21b','#2f8f5b','#8c1f2c','#2a2d33'],win:['#ffb45e','#ffe9c8','#8fd8ff','#a8ffce'],drive:['#5fb4ff','#ff9a4d','#7dffd6','#d98cff']};
+const pack=()=>btoa(unescape(encodeURIComponent(JSON.stringify(snapS()))));
+$('panel').addEventListener('input',e=>{if(e.target.id==='vol')snd.vol(+e.target.value)});
+$('panel').onclick=e=>{pDown=false;const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.x==='close'){if(pan==='ship'){home();curShip=null}closeP()}else if(d.sc){scan(AST[d.sc])}else if(d.p){if(freeM()>0){AST[d.p].want++;assign()}else say('Все шахтёры заняты. Уберите кого-нибудь с другого астероида.')}else if(d.m){AST[d.m].want--;assign()}else if(d.v)openAst(AST[d.v]);else if(d.f)viewShip(fleetObjs[d.f]);
+ else if(d.k){curShip.d[d.k]=d.c;dress(curShip);snd.tick();save()}else if(d.x==='rename')nameDlg(curShip.d);
+ else if(d.x==='copy'){const t=$('code');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>say('Код скопирован.'),()=>say('Код выделен. Скопируйте его вручную.'));return}
+ else if(d.x==='load'){try{const o=JSON.parse(decodeURIComponent(escape(atob($('code').value.trim()))));if(!o.stock||!Array.isArray(o.done)||!CLS[o.cls])throw 0;clearShip();restore(o);boot2();say('Верфь загружена.');closeP();save()}catch(_){say('Код не подошёл. Проверьте, что он вставлен целиком.')}return}
+ if(pan)drawP()};
+let curShip=null;function viewShip(f){curShip=f;if(robo)setRobo(null);pan='ship';drawP();fly(f.g.position,cam.aspect<1?330:230,f.g.rotation.y-.6,.25)}
+/* Карточки деталей рисуются тем же рендером в угол кадра */
+const TS=new T.Scene(),TC=new T.OrthographicCamera(-1,1,1,-1,.1,2000);{const a=new T.DirectionalLight('#fff',4),b=new T.DirectionalLight('#8fd',1.4);a.position.set(-2,4,5);b.position.set(-3,3,-5);b.intensity=3.2;b.color.set('#fff');TS.add(a,b,new T.AmbientLight('#9ab',1.1))}TC.up.set(0,1,0);
+function thumb(p,r,cv){const w=Math.min(276,canvas.width),h=Math.min(128,canvas.height);cv.width=w;cv.height=h;const g=new T.Group();p.g.children.forEach(o=>g.add(new T.Mesh(o.geometry,o.material)));g.quaternion.copy(rotQ(p,r));TS.add(g);TS.environment=scene.environment;
+ const bs=p.ext.length()/2,z=p.out.z<-.3?-1:1,y=p.out.y<-.5?-.55:.5;TC.position.set(-.55*400*z,y*400,z*400);TC.lookAt(0,0,0);TC.updateMatrixWorld();
+ let mx=0,my=0;const inv=TC.matrixWorldInverse;for(let i=0;i<8;i++){const v=V((i&1?.5:-.5)*p.ext.x,(i&2?.5:-.5)*p.ext.y,(i&4?.5:-.5)*p.ext.z).applyQuaternion(g.quaternion).applyMatrix4(inv);mx=Math.max(mx,Math.abs(v.x));my=Math.max(my,Math.abs(v.y))}const s=Math.max(mx*h/w,my)*1.04;TC.left=-s*w/h;TC.right=s*w/h;TC.top=s;TC.bottom=-s;TC.updateProjectionMatrix();
+ const ea=R.shadowMap.needsUpdate;R.shadowMap.needsUpdate=false;R.setRenderTarget(null);R.setViewport(0,0,w,h);R.setScissor(0,0,w,h);R.setScissorTest(true);R.setClearColor('#0b151b',1);R.clear();R.render(TS,TC);R.setScissorTest(false);R.setViewport(0,0,canvas.width,canvas.height);R.setClearColor('#000',1);cv.getContext('2d').drawImage(canvas,0,canvas.height-h,w,h,0,0,w,h);TS.remove(g);R.shadowMap.needsUpdate=ea}
+let jobH='',sig='',thq=[];
+function drawUI(){uiDirty=0;const dn=parts.filter(p=>p.done).length,st=stageOf(),pc=Math.round((dn+(S.diag?1:0))/(parts.length+1)*100);document.querySelector('#bar b').style.width=pc+'%';$('pct').textContent=pc+'%';$('stage').textContent=`Этап ${st+1} из 14. ${ST[st][0]}`;
+ $('s_auto').classList.toggle('on',S.auto);$('s_mine').classList.toggle('on',pan==='mine');
+ const q=parts.filter(p=>p.placed&&!p.done&&!p.job).length;const jh=robo?'':jobs.map((j,i)=>j?`<button data-j="${i}">${j.p.name}: ${PH[j.ph]}</button>`:'').join('')+(q?`В очереди: ${q}`:'');if(jh!==jobH)$('jobs').innerHTML=jobH=jh;
+ cards=offers();const s2=JSON.stringify([cards.map(c=>[c.k,c.l.length,rots[c.p.id]]),st,builtAll(),S.diag,!!diagRun,S.n,S.cls]);
+ if(s2!==sig){sig=s2;const el=$('cards');if(cards.length){el.innerHTML=cards.map((c,i)=>`<button class="card" data-i="${i}"><canvas></canvas>${c.l.length>1?`<small>×${c.l.length}</small>`:''}<span>${c.p.name}</span><em></em></button>`).join('');thq=cards.map((c,i)=>[c,el.children[i].querySelector('canvas')]);[...el.children].forEach((b,i)=>{b.onpointerdown=e=>{if(e.button)return;startDrag(cards[i],e)};b.onclick=()=>{sel=cards[i].k;uiDirty=1}})}
+  else if(mode!=='build')el.innerHTML='';else if(S.diag)el.innerHTML='<button class="main" id="golaunch" style="min-height:64px;padding:0 34px;font-size:18px">Первый запуск</button>';else if(diagRun)el.innerHTML='<div style="padding:16px 24px">Идёт диагностика корабля…</div>';else if(builtAll())el.innerHTML='<button class="main" id="godiag" style="min-height:64px;padding:0 34px;font-size:18px">Начать диагностику</button>';else el.innerHTML='<div style="padding:16px 24px">Роботы ставят последние детали</div>';
+  if($('godiag'))$('godiag').onclick=startDiag;if($('golaunch'))$('golaunch').onclick=startLaunch;$('tools').hidden=!cards.length}
+ document.querySelectorAll('.card').forEach((b,i)=>{const c=cards[i];if(!c)return;b.classList.toggle('on',c.k===sel);b.querySelector('em').innerHTML=Object.keys(c.p.cost).map(k=>S.stock[k]<c.p.cost[k]?`<u>${k==='Ice'?'H₂O':k}</u>`:k==='Ice'?'H₂O':k).join(' ')});
+ if(pan==='mine'||pan==='fleet')drawP();$('camb').hidden=!robo}
+$('jobs').onclick=e=>{const b=e.target.closest('button');if(b&&jobs[b.dataset.j])focusPart(jobs[b.dataset.j].p)};
+let slowT=0,lackT=20;function uiStep(dt){msgT-=dt;if(msgT<0)$('msg').classList.remove('v');slowT-=dt;if(uiDirty)drawUI();if(thq.length){const[c,cv]=thq.shift();if(cv.isConnected&&c.p.g)thumb(c.p,rots[c.p.id]||0,cv)}
+ if(slowT<0){slowT=.5;for(const k in RES){const b=$('r_'+k);b.lastChild.textContent=Math.floor(S.stock[k]);b.classList.toggle('low',S.stock[k]<50)}if(pan==='mine'||jobs.some(j=>j&&j.ph==='wait'))uiDirty=1;const w=jobs.find(j=>j&&j.ph==='wait'&&j.t>3);lackT-=.5;if(w&&lackT<0&&!S.auto){lackT=45;const k=Object.keys(w.p.cost).find(k=>S.stock[k]<w.p.cost[k]);if(k){const a=AST.find(a=>a.main===k);say(`Не хватает ресурса: ${RES[k][0].toLowerCase()}. ${a.scanned?'Отправьте шахтёров на':'Разведайте астероид'} «${a.name}».`)}}}
+ if(robo){$('cname').textContent=ROLE[robo.role]+' '+String(robo.n).padStart(2,'0');$('cstate').textContent=robo.say}
+ for(const a of AST){const t=$('a_'+a.i),q=pan==='mine'&&!robo?proj(a.m.position.clone().add(V(0,a.r*1.15,0))):null;t.hidden=!(q&&q.ok);if(q&&q.ok){t.textContent=a.name+(a.scanned?': '+RES[a.main][0].toLowerCase():'');t.style.transform=`translate(${q.x}px,${q.y}px) translate(-50%,-100%)`}}}
+
+/* ===== 11. Первый запуск и флот ===== */
+function startLaunch(){if(launch)return;cancelPend();setRobo(null);closeP();setSpeed(1);mode='launch';refreshSlots();launch={t:0,sky0:S.sky%(PI*2),x:0,v:0,cp:cam.position.clone(),ct:C.t.clone()};document.body.classList.add('film');holoHull.visible=false;log('Первый запуск');snd.radio()}
+const grp=new T.Group();
+function launchStep(dt){const L=launch;L.t+=dt;const t=L.t;if(!L.g){L.g=grp;scene.add(grp);grp.position.set(0,0,0);parts.forEach(p=>grp.add(p.g));grp.add(dk.x.g);bots.forEach((b,i)=>{b.look=null;b.to.set(-160-(i%6)*9,40+(i%5)*9,-60-(i%7)*10);b.say='Покидает корпус'})}
+ bots.forEach(b=>moveBot(b,dt));gantries.forEach((g,i)=>{g.position.x+=((i%2?172:-172)-g.position.x)*(1-Math.exp(-dt*.25))});
+ // уводим звёзды за планету, затем восход
+ let d=L.sky0;if(d>PI)d-=PI*2;S.sky=t<9?lerp(d,.36,ss(0,9,t)):lerp(.36,.98,ss(20,52,t));
+ const w=lerp(D.X(0)-20,D.X(1)+20,ss(8,19,t));power(dk,{wave:t>8?w:-1e6,reac:ss(13,18,t),rad:ss(18,25,t),drive:ss(24,31,t),thr:ss(27,38,t)});snd.engine(ss(13,18,t)*.3+ss(26,34,t)*.9);
+ for(const[a,m]of[[1,'Роботы покидают корпус.'],[8.5,'Подаю питание на палубы.'],[13.5,'Реакторы выходят на режим.'],[19,'Раскрываю радиаторы.'],[25,'Зажигание двигателей.'],[36,'Корабль покидает верфь своим ходом.']])if(t>a&&!(L['m'+a])){L['m'+a]=1;say(m);if(a>1)snd.chord();document.body.classList.remove('film');$('ui').classList.add('only')}
+ if(t>33){L.v=Math.min(26,L.v+dt*1.5);L.x+=L.v*dt}grp.position.set(L.x,Math.max(0,L.x-90)*.02,0);
+ const X=L.x,sh=[[0,V(4,0,0),V(-150+t*2,60,150)],[8,V(-10,5,0),V(-130+(t-8)*19,34,74)],[18.5,V(-70,2,0),V(-150,52,78-(t-18)*2)],[25,V(-118,0,0),V(-205,18+(t-25)*2,62)],[32.5,V(X+20,2,0),V(150,26,118)],[43,V(X,0,0),V(X-210,46,150-(t-43)*2)]];let c=sh[0];for(const s of sh)if(t>=s[0])c=s;const cut=c!==L.c&&L.c;L.c=c;const k=cut?1:1-Math.exp(-dt*1.4);L.cp.lerp(V(0,0,0).fromArray([...c[2]]),k);L.ct.lerp(c[1],k);const asp=cam.aspect<1?1.45:1;cam.position.copy(L.ct).add(L.cp.clone().sub(L.ct).multiplyScalar(asp));cam.lookAt(L.ct);
+ if(t>56&&!L.dlg){L.dlg=1;const d={cls:S.cls,stripe:S.stripe,win:COL.win[0],drive:COL.drive[0],start:S.start||now(),end:now(),log:S.log.slice(),name:'',creator:S.creator};nameDlg(d,()=>{S.fleet.push(d);endLaunch()})}}
+function endLaunch(){snd.engine(0);launch=null;clearGrp();addFleet(S.fleet[S.fleet.length-1],S.fleet.length-1);S.n++;S.done=[];S.placed=[];S.log=[];S.start=null;S.diag=0;rots={};sig='';mode='idle';$('ui').classList.remove('only');document.body.classList.remove('film');bots.forEach(idle);gantries.forEach(g=>g.tx=g.home);C.gt.set(4,0,0);C.t.copy(C.gt);save();classDlg()}
+function clearGrp(){for(const p of parts){p.g.children.forEach(o=>o.geometry.dispose());dropSlot(p);p.g=null}grp.clear();scene.remove(grp,holoHull)}
+function addFleet(d,i){const s=fleetShip(d);s.g.position.set(300+(i%4)*130,115+((i*53)%80),-240-(i%4)*110-Math.floor(i/4)*200);s.g.rotation.y=-.25+((i*37)%50)/100;s.y=s.g.position.y;scene.add(s.g);fleetObjs.push(s);return s}
+const NAMES=['Аврора','Маяк','Каспий','Гелиос','Ронин','Северный ветер','Альтаир'];
+function nameDlg(d,cb){const q=$('dlg');q.innerHTML=`<h2>${cb?'Дайте имя кораблю':'Переименовать корабль'}</h2>${cb?'<p>Он впервые идёт своим ходом.</p>':''}<label for="nm">Имя корабля</label><input type="text" id="nm" maxlength="32" value="${esc(d.name||NAMES[S.fleet.length%NAMES.length])}"><label for="cr">Создатель</label><input type="text" id="cr" maxlength="40" value="${esc(d.creator||S.creator)}"><div class="f"><button class="main" id="dok">${cb?'Вывести на орбиту':'Сохранить'}</button></div>`;q.oncancel=e=>{if(cb)e.preventDefault()};$('dok').onclick=()=>{d.name=$('nm').value.trim()||'Безымянный';d.creator=S.creator=$('cr').value.trim();q.close();if(cb){d.log.push([now(),'Получил имя «'+d.name+'»']);cb()}else{save();drawP()}};q.showModal()}
+function classDlg(){const q=$('dlg');let st=S.stripe,f=S.fleet[S.fleet.length-1];q.innerHTML=`<h2>«${esc(f.name)}» на орбите</h2><p>Док свободен. Какой корабль заложить следующим?</p><div class="cls">${CLS.map((c,i)=>`<button data-i="${i}"><b>${c.n}</b><small>${c.d}</small></button>`).join('')}</div><label>Полоса на корпусе</label><div class="sw">${COL.stripe.map(c=>`<button data-c="${c}" aria-label="Цвет ${c}" style="background:${c}" class="${c===st?'on':''}"></button>`).join('')}</div><div class="f"><button data-l="1">Сначала полюбоваться кораблём</button></div>`;q.oncancel=e=>e.preventDefault();
+ q.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c){st=b.dataset.c;q.querySelectorAll('.sw button').forEach(x=>x.classList.toggle('on',x===b))}else if(b.dataset.i!=null||b.dataset.l){q.onclick=null;q.close();S.cls=+(b.dataset.i||0);S.stripe=st;mode='build';setupShip();uiDirty=1;save();if(b.dataset.l)viewShip(fleetObjs[fleetObjs.length-1]);else{home();say('Голограмма нового корабля загружена.')}}};q.showModal()}
+
+/* ===== 12. Сохранение ===== */
+function snapS(){const o=JSON.parse(JSON.stringify(S));o.last=Date.now();jobs.forEach(j=>{if(j&&j.ph!=='wait')for(const k in j.p.cost)o.stock[k]+=j.p.cost[k]});return o}
+function save(){if(mode!=='build'||!started)return;try{localStorage.setItem(KEY,JSON.stringify(snapS()))}catch(_){ }}
+function restore(o){for(const k in S)if(o[k]!=null)S[k]=o[k];S.cls=CLS[S.cls]?S.cls:0;jobs=[null,null];diagRun=null;rots={};sig='';[...flash,...scanP].forEach(x=>x.visible=false);wl.forEach(l=>l.intensity=0);bots.forEach(idle);miners.forEach(b=>{b.a=null});haulers.forEach(b=>{b.hs=0;b.ha=null})}
+function boot2(){fleetObjs.forEach(f=>scene.remove(f.g));fleetObjs=[];setupShip();S.fleet.forEach(addFleet);AST.forEach((a,i)=>{const s=S.ast[i]||{};a.scanned=!!s.s;a.want=s.w||0;a.have=0;a.scout=null;a.pile={}});assign();uiDirty=1}
+addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>document.hidden&&save());
+
+/* ===== 13. Кадр: мягкое свечение и цвет ===== */
+let W,H,pr=Math.min(devicePixelRatio||1,MOB?1.6:1.75),rtM,rtA,rtB,rtC,rtD;
+const mB=fsm({t:{value:null}},'uniform sampler2D t;void main(){vec3 c=min(texture2D(t,vUv).rgb,vec3(12.));float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.9,1.9,l),1.);}'),
+ mG=fsm({t:{value:null},d:{value:new T.Vector2()}},'uniform sampler2D t;uniform vec2 d;void main(){vec3 c=texture2D(t,vUv).rgb*.227;c+=(texture2D(t,vUv+d*1.385).rgb+texture2D(t,vUv-d*1.385).rgb)*.316;c+=(texture2D(t,vUv+d*3.23).rgb+texture2D(t,vUv-d*3.23).rgb)*.0703;gl_FragColor=vec4(c,1.);}'),
+ mF=fsm({t:{value:null},a:{value:null},b:{value:null},z:{value:0}},`uniform sampler2D t,a,b;uniform float z;vec3 tm(vec3 x){x*=.92;return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}void main(){vec3 c=texture2D(t,vUv).rgb+texture2D(a,vUv).rgb*.4+texture2D(b,vUv).rgb*.5;vec2 q=vUv-.5;c*=1.-dot(q,q)*.55;c=tm(c);c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));c+=(fract(sin(dot(gl_FragCoord.xy+z,vec2(12.9898,78.233)))*43758.5453)-.5)*.014;gl_FragColor=vec4(c,1.);}`);
+function size(){W=innerWidth;H=innerHeight;const w=Math.max(300,Math.floor(W*pr)),h=Math.max(150,Math.floor(H*pr));R.setSize(w,h,false);cam.aspect=W/H;cam.fov=W<H?52:42;cam.updateProjectionMatrix();[rtM,rtA,rtB,rtC,rtD].forEach(r=>r&&r.dispose());const o={type:T.HalfFloatType,depthBuffer:false};rtM=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,samples:pr<1?0:4});rtA=new T.WebGLRenderTarget(w>>2,h>>2,o);rtB=rtA.clone();rtC=new T.WebGLRenderTarget(w>>4||1,h>>4||1,o);rtD=rtC.clone();stars.material.uniforms.uS.value=pr*1.7}
+addEventListener('resize',()=>{size();sig='';uiDirty=1});
+const blur=(s,d,n)=>{for(let i=0;i<n;i++){mG.uniforms.t.value=s.texture;mG.uniforms.d.value.set((i+1)/s.width,0);pass(mG,d);mG.uniforms.t.value=d.texture;mG.uniforms.d.value.set(0,(i+1)/s.height);pass(mG,s)}};
+function frame(){R.setRenderTarget(rtM);R.clear();R.render(scene,cam);mB.uniforms.t.value=rtM.texture;pass(mB,rtA);blur(rtA,rtB,2);mB.uniforms.t.value=rtA.texture;mG.uniforms.t.value=rtA.texture;mG.uniforms.d.value.set(0,0);pass(mG,rtC);blur(rtC,rtD,3);const u=mF.uniforms;u.t.value=rtM.texture;u.a.value=rtA.texture;u.b.value=rtC.texture;u.z.value=performance.now()%100;pass(mF,null)}
+function skyStep(dt){S.sky=(S.sky+dt*.0065)%(PI*2);const at=(f)=>PD.clone().multiplyScalar(Math.cos(f)).addScaledVector(SQ,Math.sin(f));const w=S.sky*7;const a=at(S.sky+Math.cos(w)*.07).addScaledVector(SAX,-.05+.05*Math.sin(w)).normalize(),b=at(S.sky-Math.cos(w)*.1).addScaledVector(SAX,.1-.06*Math.sin(w)).normalize();
+ sunA.position.copy(cam.position).addScaledVector(a,5000);sunB.position.copy(cam.position).addScaledVector(b,5000);const pd=PP.clone().sub(cam.position),al=Math.asin(Math.min(.99,PR/pd.length()));pd.normalize();const o=s=>ss(al-.03,al+.05,Math.acos(clamp(s.dot(pd),-1,1))),fa=o(a),fb=o(b);
+ lA.position.copy(a).multiplyScalar(100);lB.position.copy(b).multiplyScalar(100);lA.intensity=2.3*fa;lB.intensity=1.9*fb;const f=(fa+fb)/2;key.intensity=1.15+1.35*f;hemi.intensity=.45+.5*f;PU.a.value.copy(a).addScaledVector(PD,-.85).normalize();PU.b.value.copy(b).addScaledVector(PD,-.7).addScaledVector(UP,.5).normalize();PU.f.value=f;PU.t.value+=dt*.0009;if(ecl!==(f<.1)){ecl=f<.1;if(started&&!launch)say(ecl?'Затмение. Планета закрыла обе звезды.':'Звёзды восходят над планетой.')}}
+let ecl=false,started=false,lastT=0,fc=0,ft=0,fn=0,saveT=8;
+function sim(dt){mining(dt);if(mode==='build'){autoYard(dt);jobStep(0,dt);jobStep(1,dt);if(diagRun)diagStep(dt)}for(const b of bots)moveBot(b,dt);sparks(dt);
+ gantries.forEach((g,i)=>{const j=jobs[i%2];if(j&&j.ph!=='wait'&&i<2)g.tx=clamp(j.p.c.x+(i?8:-8),-170,170);g.position.x+=clamp(g.tx-g.position.x,-5,5)*dt*.8});ring.rotation.x+=dt*.07}
+function tick(ms){requestAnimationFrame(tick);const rd=Math.min(.1,(ms-lastT)/1000||.016);lastT=ms;HT.value=ms/1000;const dt=launch?0:rd*speed;
+ if(launch){launchStep(rd);sparks(rd)}else{const n=Math.max(1,Math.ceil(dt/.09));for(let i=0;i<n;i++)if(dt)sim(dt/n)}
+ skyStep(launch?0:rd*Math.sqrt(speed));if(!launch){camStep(rd);ghostStep(rd)}
+ sky.position.copy(cam.position);stars.position.copy(cam.position);moon.position.set(Math.cos(S.sky*.7+3.6)*1100,330,Math.sin(S.sky*.7+3.6)*1100);moon.rotation.y+=rd*.005;sats.forEach(s=>{s.a+=rd*s.w*Math.max(.3,Math.sqrt(speed));s.position.copy(PP).addScaledVector(s.u,Math.cos(s.a)*s.r).addScaledVector(s.v,Math.sin(s.a)*s.r)});fleetObjs.forEach((f,i)=>{f.g.position.y=f.y+Math.sin(ms*.00012+i)*3;f.x.mt.uniforms.uT.value=ms/1000});if(dk)dk.x.mt.uniforms.uT.value=ms/1000;
+ smelt.material.color.setRGB(2.6+.6*Math.sin(ms*.002),.75,.16);const un=mode==='build'?parts.filter(p=>p.st>9&&p.st<12&&p.placed).length:40;hHull.uniforms.uA.value=.17*Math.max(0,1-un/22);
+ const ca=cab.geometry.attributes.position;TEAM.forEach((t,i)=>t.tug.forEach((b,q)=>{const j=jobs[i],c=(i*2+q)*4,on=j&&!launch&&(j.ph==='haul'||j.ph==='unfold'||j.ph==='fit');for(let k=0;k<2;k++){const a=b.g.position,s=q?1:-1;ca.setXYZ(c+k*2,a.x,a.y-1,a.z);if(on)ca.setXYZ(c+k*2+1,a.x+(k?1:-1)*j.p.ext.x*.1*j.sc,j.p.g.position.y+j.p.ext.y*.4*j.sc,j.p.g.position.z);else ca.setXYZ(c+k*2+1,a.x,a.y-1,a.z)}}));ca.needsUpdate=true;
+ if(started)uiStep(rd);R.shadowMap.needsUpdate=(fc++%(lowQ?40:MOB?10:4))===0;frame();
+ saveT-=rd;if(saveT<0){saveT=8;save()}
+ ft+=rd;fn++;if(ft>4){const f=fn/ft;if(f<27&&!document.hidden&&!QA){if(!lowQ){lowQ=MOB||pr<1.1;}if(pr>.7){pr=Math.max(.7,pr*.8);size();sig='';uiDirty=1}}ft=fn=0}}
+let lowQ=false;const QA=false;
+function start(h){let o=h&&h.stock?h:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(_){ }const had=o&&o.stock;if(had)restore(o);size();boot2();home();Object.assign(C,{t:C.gt.clone(),yaw:C.gy,pit:C.gp,d:C.gd});
+ if(had){const s=clamp((Date.now()-S.last)/1000,0,28800);AST.forEach(a=>{if(a.want&&s>120){const q=a.want*s*.25;S.stock[a.main]=Math.min(CAP,S.stock[a.main]+q*.72);S.stock[a.sec]=Math.min(CAP,S.stock[a.sec]+q*.28)}});if(S.start||S.fleet.length)$('intro').textContent=`Док ${S.n}: собрано деталей ${S.done.length} из ${parts.length}. Роботы ждали вас и продолжали добывать руду.`}
+ setSpeed(1);const g=$('go');g.disabled=false;g.textContent=had&&(S.start||S.fleet.length)?'Продолжить':'Войти на верфь';g.onclick=()=>{if(started)return;started=true;$('start').classList.add('off');$('ui').hidden=false;snd.start();uiDirty=1;tipNext(1);canvas.focus()};requestAnimationFrame(tick)}
+const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>snapS());
+setTimeout(()=>hot&&hot.ready?hot.ready(start):start(hot&&hot.data),30);
+if('serviceWorker'in navigator&&location.hostname==='roninuae.github.io')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+<script src="bee.js" data-menu='#start:not(.off)'></script></body></html>

@@ -8,6 +8,7 @@
 - [Драконий Атлас · Dragon Atlas](https://roninuae.github.io/games/dragon-atlas/)
 - [Драконий Остров · Dragon Island](https://roninuae.github.io/games/dragon-island/)
 - [Медвежатник · Safecracker](https://roninuae.github.io/games/safecracker/)
+- [ASTRODOCK 7000](https://roninuae.github.io/games/astrodock/)
 
 ## Авторские права · Copyright
 

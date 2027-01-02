@@ -1,8 +1,8 @@
 © 2027 Emil Mammadov (Эмиль Маммадов), GitHub: roninuae. Все права защищены.
 
 Игры «Марина Рейс» (Marina Race), «Горизонт невозврата» (Horizon of No Return),
-«Лунный дрейф» (Lunar Drift), «Драконий Атлас» (Dragon Atlas), «Драконий Остров» (Dragon Island)
-и «Медвежатник» (Safecracker),
+«Лунный дрейф» (Lunar Drift), «Драконий Атлас» (Dragon Atlas), «Драконий Остров» (Dragon Island),
+«Медвежатник» (Safecracker) и ASTRODOCK 7000,
 а также другие материалы этого репозитория — код, тексты, графика и звук —
 принадлежат автору, кроме сторонних материалов, указанных ниже.
 
@@ -17,7 +17,8 @@
 пользователи GitHub получают по условиям использования GitHub, сохраняются.
 
 Сторонние материалы: шрифты Rubik, Russo One, Sofia Sans, Alegreya, Almendra,
-Ruslan Display, Alegreya Sans и Yeseva One принадлежат их авторам и распространяются по лицензии SIL Open Font License 1.1.
+Ruslan Display, Alegreya Sans, Yeseva One и Jura принадлежат их авторам и распространяются по лицензии SIL Open Font License 1.1.
+Библиотека three.js в ASTRODOCK 7000 (three.min.js): © 2010-2023 three.js authors, лицензия MIT.
 Звук колокола в «Драконьем Острове» (snd/bell.mp3) принадлежит его правообладателю. Тиканье часов (snd/tick.wav): Wyzowl, sfx-kit, CC0 1.0, смягчено.
 Музыка меню в игре «Драконий Остров» (snd/vale.mp3): «Ascending the Vale», Kevin MacLeod (incompetech.com),
 лицензия Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/), файл сжат и обрезана тишина в конце.
@@ -37,8 +38,8 @@ NASA. Изображение карты трассы в «Марина Рейс�
 
 © 2027 Emil Mammadov, GitHub: roninuae. All rights reserved.
 
-The games "Marina Race", "Horizon of No Return", "Lunar Drift", "Dragon Atlas", "Dragon Island"
-and "Safecracker"
+The games "Marina Race", "Horizon of No Return", "Lunar Drift", "Dragon Atlas", "Dragon Island",
+"Safecracker" and "ASTRODOCK 7000"
 and the other materials in this repository (code, text, graphics and sound) belong to the author, except
 for the third-party materials listed below.
 
@@ -53,7 +54,8 @@ Public access to this repository is not an open-source licence. Rights granted
 to GitHub users by the GitHub Terms of Service are unaffected.
 
 Third-party materials: the Rubik, Russo One, Sofia Sans, Alegreya, Almendra,
-Ruslan Display, Alegreya Sans and Yeseva One fonts belong to their authors and are licensed under the SIL Open Font License 1.1.
+Ruslan Display, Alegreya Sans, Yeseva One and Jura fonts belong to their authors and are licensed under the SIL Open Font License 1.1.
+The three.js library in ASTRODOCK 7000 (three.min.js): © 2010-2023 three.js authors, MIT License.
 The bell sound in Dragon Island (snd/bell.mp3) belongs to its rights holder. Clock ticking (snd/tick.wav): Wyzowl, sfx-kit, CC0 1.0, softened.
 Menu music in Dragon Island (snd/vale.mp3): "Ascending the Vale" by Kevin MacLeod (incompetech.com),
 licensed under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/); re-encoded, trailing silence trimmed.
