@@ -1,7 +1,7 @@
 © 2027 Emil Mammadov (Эмиль Маммадов), GitHub: roninuae. Все права защищены.
 
 Игры «Марина Рейс» (Marina Race), «Горизонт невозврата» (Horizon of No Return),
-«Лунный дрейф» (Lunar Drift), «Драконий Атлас» (Dragon Atlas)
+«Лунный дрейф» (Lunar Drift), «Драконий Атлас» (Dragon Atlas), «Драконий Остров» (Dragon Island)
 и «Медвежатник» (Safecracker),
 а также другие материалы этого репозитория — код, тексты, графика и звук —
 принадлежат автору, кроме сторонних материалов, указанных ниже.
@@ -18,7 +18,7 @@
 
 Сторонние материалы: шрифты Rubik, Russo One, Sofia Sans, Alegreya, Almendra,
 Ruslan Display, Alegreya Sans и Yeseva One принадлежат их авторам и распространяются по лицензии SIL Open Font License 1.1.
-Запись голосов толпы в игре «Драконий Атлас» (snd/crowd.mp3) не входит в авторские права на игру
+Запись голосов толпы в играх «Драконий Атлас» и «Драконий Остров» (snd/crowd.mp3) не входит в авторские права на игры
 и принадлежит её правообладателю.
 Изображения планет в «Горизонте невозврата» основаны на рисунках художников
 NASA. Изображение карты трассы в «Марина Рейс»
@@ -34,7 +34,7 @@ NASA. Изображение карты трассы в «Марина Рейс�
 
 © 2027 Emil Mammadov, GitHub: roninuae. All rights reserved.
 
-The games "Marina Race", "Horizon of No Return", "Lunar Drift", "Dragon Atlas"
+The games "Marina Race", "Horizon of No Return", "Lunar Drift", "Dragon Atlas", "Dragon Island"
 and "Safecracker"
 and the other materials in this repository (code, text, graphics and sound) belong to the author, except
 for the third-party materials listed below.
@@ -51,7 +51,7 @@ to GitHub users by the GitHub Terms of Service are unaffected.
 
 Third-party materials: the Rubik, Russo One, Sofia Sans, Alegreya, Almendra,
 Ruslan Display, Alegreya Sans and Yeseva One fonts belong to their authors and are licensed under the SIL Open Font License 1.1.
-The crowd recording in Dragon Atlas (snd/crowd.mp3) is not covered by the copyright in the game
+The crowd recording in Dragon Atlas and Dragon Island (snd/crowd.mp3) is not covered by the copyright in the games
 and belongs to its rights holder.
 Planet images in "Horizon of No Return" are based on NASA artists' concepts.
 The circuit map image in "Marina Race" is not claimed by the author.
