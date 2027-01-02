@@ -18,7 +18,7 @@
 
 Сторонние материалы: шрифты Rubik, Russo One, Sofia Sans, Alegreya, Almendra,
 Ruslan Display, Alegreya Sans и Yeseva One принадлежат их авторам и распространяются по лицензии SIL Open Font License 1.1.
-Звуки часов и колокола в «Драконьем Острове» (snd/clock.mp3, snd/bell.mp3) принадлежат их правообладателям.
+Звук колокола в «Драконьем Острове» (snd/bell.mp3) принадлежит его правообладателю. Тиканье часов (snd/tick.wav): Wyzowl, sfx-kit, CC0 1.0, смягчено.
 Музыка меню в игре «Драконий Остров» (snd/vale.mp3): «Ascending the Vale», Kevin MacLeod (incompetech.com),
 лицензия Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/), файл сжат и обрезана тишина в конце.
 Запись голосов толпы в играх «Драконий Атлас» и «Драконий Остров» (snd/crowd.mp3) не входит в авторские права на игры
@@ -54,7 +54,7 @@ to GitHub users by the GitHub Terms of Service are unaffected.
 
 Third-party materials: the Rubik, Russo One, Sofia Sans, Alegreya, Almendra,
 Ruslan Display, Alegreya Sans and Yeseva One fonts belong to their authors and are licensed under the SIL Open Font License 1.1.
-The clock and bell sounds in Dragon Island (snd/clock.mp3, snd/bell.mp3) belong to their rights holders.
+The bell sound in Dragon Island (snd/bell.mp3) belongs to its rights holder. Clock ticking (snd/tick.wav): Wyzowl, sfx-kit, CC0 1.0, softened.
 Menu music in Dragon Island (snd/vale.mp3): "Ascending the Vale" by Kevin MacLeod (incompetech.com),
 licensed under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/); re-encoded, trailing silence trimmed.
 The crowd recording in Dragon Atlas and Dragon Island (snd/crowd.mp3) is not covered by the copyright in the games
