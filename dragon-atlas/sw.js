@@ -1,5 +1,5 @@
 // Offline support: fresh version from the network first, saved copy when offline
-const CACHE='dragon-atlas-v5';
+const CACHE='dragon-atlas-v7';
 const FILES=['./', 'questions.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'fonts/alegreya-cyrillic-500-normal.woff2', 'fonts/alegreya-cyrillic-700-normal.woff2', 'fonts/alegreya-cyrillic-800-normal.woff2', 'fonts/alegreya-latin-500-normal.woff2', 'fonts/alegreya-latin-700-normal.woff2', 'fonts/alegreya-latin-800-normal.woff2', 'fonts/almendra-latin-400-normal.woff2', 'fonts/almendra-latin-700-normal.woff2', 'fonts/ruslan-display-cyrillic-400-normal.woff2', 'fonts/ruslan-display-latin-400-normal.woff2', 'img/dragon.webp', 'img/fear.webp', 'img/hero-a.jpg', 'img/hero-b.jpg', 'img/hero-c.jpg', 'img/hero.jpg', 'img/people.webp', 'img/ronin.webp', 'img/table.jpg', 'img/things-b.webp', 'img/things.webp', 'snd/crowd.mp3'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('dragon-atlas-')&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
